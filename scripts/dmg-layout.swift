@@ -42,7 +42,7 @@ func draw(scale: Int) -> NSBitmapImageRep {
         ("Auf „Programme“ ziehen", "Mr Butler liegt dann bei deinen Apps."),
         ("Aus „Programme“ starten", "Die Einstellungen öffnen sich von selbst."),
         ("Share hinzufügen", "Server anklicken, anmelden, Freigaben ankreuzen."),
-        ("Abfragen von macOS erlauben", "Fliege grün: verbunden und beschreibbar."),
+        ("Abfragen von macOS erlauben", "Glocke grün: verbunden und beschreibbar."),
     ]
     for (i, step) in steps.enumerated() {
         let top = size.height - 262 - CGFloat(i) * 50

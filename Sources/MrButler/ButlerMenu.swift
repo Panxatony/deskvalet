@@ -38,7 +38,7 @@ struct ButlerMenu: View {
     }
 }
 
-/// Fliege in Statusfarbe. Das Ausrufezeichen bleibt, damit der Status nicht nur an der Farbe hängt.
+/// Servierglocke in Statusfarbe. Das Ausrufezeichen bleibt, damit der Status nicht nur an der Farbe hängt.
 /// Ohne Ergebnis (nichts eingerichtet, erste Prüfung) neutral in der Farbe der Menüleiste.
 @MainActor
 enum MenuIcon {
@@ -52,19 +52,21 @@ enum MenuIcon {
         let alert = state == .problem || state == .warning
         let image = NSImage(size: NSSize(width: alert ? 25 : 18, height: 16), flipped: false) { _ in
             (color ?? .black).set()
-            let p = NSBezierPath()
+            NSBezierPath(ovalIn: NSRect(x: 7.4, y: 12, width: 3.2, height: 3.2)).fill()
+            let dome = NSBezierPath()
+            dome.move(to: NSPoint(x: 2, y: 4.8))
+            dome.appendArc(withCenter: NSPoint(x: 9, y: 4.8), radius: 7.4, startAngle: 180, endAngle: 0, clockwise: true)
+            dome.close()
+            // Ausgesparte Fliege wie auf dem App-Icon.
             for s in [-1.0, 1.0] {
-                p.move(to: NSPoint(x: 9 + s * 1.5, y: 8))
-                p.line(to: NSPoint(x: 9 + s * 7.5, y: 12.5))
-                p.curve(to: NSPoint(x: 9 + s * 7.5, y: 3.5), controlPoint1: NSPoint(x: 9 + s * 8.8, y: 10),
-                        controlPoint2: NSPoint(x: 9 + s * 8.8, y: 6))
-                p.close()
+                dome.move(to: NSPoint(x: 9, y: 7.6))
+                dome.line(to: NSPoint(x: 9 + s * 3.4, y: 9.4))
+                dome.line(to: NSPoint(x: 9 + s * 3.4, y: 5.8))
+                dome.close()
             }
-            p.lineJoinStyle = .round
-            p.lineWidth = 1
-            p.fill()
-            p.stroke()
-            NSBezierPath(roundedRect: NSRect(x: 7, y: 5.8, width: 4, height: 4.4), xRadius: 1.2, yRadius: 1.2).fill()
+            dome.windingRule = .evenOdd
+            dome.fill()
+            NSBezierPath(roundedRect: NSRect(x: 0.5, y: 1.5, width: 17, height: 2), xRadius: 1, yRadius: 1).fill()
             if alert {
                 NSBezierPath(roundedRect: NSRect(x: 21, y: 6.5, width: 2.2, height: 7), xRadius: 1.1, yRadius: 1.1).fill()
                 NSBezierPath(ovalIn: NSRect(x: 20.9, y: 2.6, width: 2.4, height: 2.4)).fill()
