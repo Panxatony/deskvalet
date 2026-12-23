@@ -29,9 +29,12 @@ struct ButlerMenu: View {
                 }
             }
         }
+        // Betrifft nur die Shares und steht deshalb vor den Arbeitsplätzen.
+        if !butler.runners.isEmpty {
+            Button(tr("Jetzt verbinden und prüfen", "Connect and Check Now")) { butler.triggerAll() }
+        }
         ForEach(butler.modules, id: \.id) { $0.menu() }
         Divider()
-        Button(tr("Jetzt verbinden und prüfen", "Connect and Check Now")) { butler.triggerAll() }.disabled(butler.runners.isEmpty)
         Button(tr("Einstellungen …", "Settings …"), action: openSettings).keyboardShortcut(",")
         Divider()
         Button(tr("Deskvalet beenden", "Quit Deskvalet")) { NSApp.terminate(nil) }.keyboardShortcut("q")
