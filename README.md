@@ -18,6 +18,7 @@ really writable, and opens your desk apps only when you are at your desk.</p>
 
 - Mounts one or more SMB shares after login and reconnects them after sleep or a network change.
 - Proves that each share is writable by writing, reading back and deleting a small hidden file.
+- Connects a share only on your home Wi-Fi or through a chosen VPN, if you like. Elsewhere it waits and does not log in.
 - Finds servers on your network and lists their shares, so you do not have to type paths.
 
 **Workplace apps**
@@ -35,7 +36,7 @@ The bell in the menu bar shows the state at a glance:
 | Green | Everything is fine |
 | Yellow with `!` | Something needs a look, for example an app was not found |
 | Red with `!` | A share is not connected or not writable |
-| Black or white | Nothing set up yet, or the first check is running |
+| Black or white | Nothing set up yet, the first check is running, or shares are waiting for their network |
 
 The app is available in English and German.
 

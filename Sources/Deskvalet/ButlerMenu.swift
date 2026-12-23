@@ -6,6 +6,7 @@ extension JobRunner {
     var display: (text: String, symbol: String) {
         switch state {
         case .waiting: (tr("Verbindung wird geprüft …", "Checking connection …"), "clock")
+        case .onHold(let reason): (reason.text, "pause.circle")
         case .ok(let r, let date):
             if let w = r.warning { (w.text, "exclamationmark.circle") }
             else { (tr("Beschreibbar, geprüft um \(date.formatted(date: .omitted, time: .shortened))", "Writable, checked at \(date.formatted(date: .omitted, time: .shortened))"), "checkmark.circle") }
@@ -42,7 +43,7 @@ struct ButlerMenu: View {
 }
 
 /// Servierglocke in Statusfarbe. Das Ausrufezeichen bleibt, damit der Status nicht nur an der Farbe hängt.
-/// Ohne Ergebnis (nichts eingerichtet, erste Prüfung) neutral in der Farbe der Menüleiste.
+/// Ohne Ergebnis (nichts eingerichtet, erste Prüfung, falsches Netz) neutral in der Farbe der Menüleiste.
 @MainActor
 enum MenuIcon {
     static func image(for state: Overall) -> NSImage {
@@ -50,7 +51,7 @@ enum MenuIcon {
         case .ok: .systemGreen
         case .warning: .systemYellow
         case .problem: .systemRed
-        case .idle, .checking: nil
+        case .idle, .checking, .onHold: nil
         }
         let alert = state == .problem || state == .warning
         let image = NSImage(size: NSSize(width: alert ? 25 : 18, height: 16), flipped: false) { _ in

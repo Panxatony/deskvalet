@@ -101,7 +101,7 @@ struct ShareEditor: View {
                         Text(tr("Ohne Freigabenamen zeigt Deskvalet die Freigaben des Servers zur Auswahl.", "Without a share name, Deskvalet lists the server’s shares for you to choose from."))
                     }
                 }
-                if showsServers { serverSection }
+                if showsServers { serverSection } else { NetworkSection(module: module, share: $share) }
                 if let server, let found {
                     Section(tr("Freigaben auf \(server.host)", "Shares on \(server.host)")) {
                         if found.isEmpty {
@@ -140,7 +140,10 @@ struct ShareEditor: View {
             selected = []
             error = nil
         }
-        .onAppear { browser.start() }
+        .onAppear {
+            browser.start()
+            module.refreshNetwork()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             browser.restartIfEmpty()
         }

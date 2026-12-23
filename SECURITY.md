@@ -12,10 +12,13 @@ repository, not in a public issue. This is a spare-time project, so there is no 
 - The log at `~/Library/Logs/Deskvalet.log` contains share names, server addresses, workplace names and app names.
   Check it before you share it.
 
-## Known limitation
+## Known limitations
 
-Deskvalet tries to connect configured shares on every network. On an untrusted network, another device
-could have the same address as your server.
+- By default, Deskvalet tries to connect configured shares on every network. On an untrusted network, another
+  device could have the same address as your server. Set **Connect** to "Only on home Wi-Fi" or "On home Wi-Fi or VPN"
+  to prevent this.
+- The home Wi-Fi is recognized by the router's address and hardware address. This prevents mix-ups, but it does not
+  prove identity: a hardware address can be forged.
 
 ## Verifying a download
 

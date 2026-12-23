@@ -1,4 +1,4 @@
-Deskvalet 1.3
+Deskvalet 1.4
 
 Deskvalet verbindet nach der Anmeldung deine Netzlaufwerke (SMB) und prüft,
 ob sie wirklich beschreibbar sind. Auf Wunsch startet er Apps nur am Arbeitsplatz,
@@ -25,6 +25,16 @@ Server erscheint nicht in der Liste?
 Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk:
 Deskvalet muss dort eingeschaltet sein. Sonst die Adresse von Hand eintragen.
 
+Nur im Heim-WLAN oder per VPN verbinden (optional)
+1. Zu Hause mit dem WLAN verbinden, dann Einstellungen > „Netzlaufwerke“ > Stift beim Share.
+2. Bei „Verbinden“ auswählen: „Nur im Heim-WLAN“ oder „Im Heim-WLAN oder per VPN“.
+3. „Dieses WLAN als Heim-WLAN merken“ klicken, für VPN zusätzlich den Dienst ankreuzen.
+   Über VPN funktioniert meist nur die IP-Adresse des Servers, nicht „nas.local“.
+4. „Sichern“ klicken.
+In anderen Netzen wartet das Share, ohne sich anzumelden. Ist es beim Verlassen noch
+verbunden, fragt Deskvalet nach etwa 10 Sekunden, ob es getrennt werden soll.
+Eine reine Kabelverbindung zählt nicht als Heim-WLAN.
+
 Apps nur am Arbeitsplatz starten (optional)
 1. Dock oder Display anschließen, dann Einstellungen > „Apps am Arbeitsplatz“ >
    „Arbeitsplatz hinzufügen …“. Gerät ankreuzen und Apps hinzufügen.
@@ -39,7 +49,7 @@ Farben der Glocke
   Grün      alles verbunden und beschreibbar
   Gelb !    Hinweis, zum Beispiel wurde eine App nicht gefunden
   Rot !     nicht verbunden oder nicht beschreibbar
-  Neutral   nichts eingerichtet oder erste Prüfung läuft
+  Neutral   nichts eingerichtet, erste Prüfung läuft oder Shares warten auf ihr Netz
 
 Gut zu wissen
 - Für den Schreibtest legt Deskvalet auf der Freigabe kurz eine versteckte Datei

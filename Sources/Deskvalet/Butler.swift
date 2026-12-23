@@ -4,12 +4,13 @@ import Network
 import Observation
 
 enum Overall {
-    case idle, checking, ok, warning, problem
+    case idle, checking, onHold, ok, warning, problem
 
     var text: String {
         switch self {
         case .idle: tr("Nichts eingerichtet", "Nothing set up")
         case .checking: tr("Prüfung läuft …", "Checking …")
+        case .onHold: tr("Wartet auf das passende Netz", "Waiting for the right network")
         case .ok: tr("Alles in Ordnung", "Everything is fine")
         case .warning: tr("Hinweis vorhanden", "There is a notice")
         case .problem: tr("Es gibt ein Problem", "There is a problem")
@@ -26,7 +27,9 @@ final class Butler {
     @ObservationIgnored private var lastPath: String?
 
     init() {
-        modules = [SMBModule(), WorkplaceModule()]
+        let smb = SMBModule()
+        modules = [smb, WorkplaceModule()]
+        smb.onAccessChanged = { [weak self] id, allowed in self?.runner(for: id)?.trigger(automatic: allowed) }
         for m in modules { m.onJobsChanged = { [weak self] in self?.reload() } }
     }
 
@@ -38,6 +41,7 @@ final class Butler {
         if runners.contains(where: { if case .ok(let r, _) = $0.state { r.warning != nil } else { false } }) || own.contains(.warning) {
             return .warning
         }
+        if !runners.isEmpty, runners.allSatisfy({ if case .onHold = $0.state { true } else { false } }) { return .onHold }
         return .ok
     }
 
@@ -95,6 +99,8 @@ final class Butler {
             do {
                 let r = try await job.run()
                 print("OK      \(job.title): \(r.summary)" + (r.warning.map { " (\($0.text))" } ?? ""))
+            } catch let hold as JobOnHold {
+                print(tr("WARTET  \(job.title): \(hold.reason.text)", "ON HOLD \(job.title): \(hold.reason.text)"))
             } catch {
                 good = false
                 print(tr("FEHLER  \(job.title): \(error.localizedDescription)", "ERROR   \(job.title): \(error.localizedDescription)"))

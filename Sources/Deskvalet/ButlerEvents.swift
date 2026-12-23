@@ -10,6 +10,7 @@ enum ButlerEvents {
         switch event {
         case .succeeded(let r): log(job, "OK: \(r.warning?.text ?? r.summary)")
         case .failed(let m): log(job, tr("FEHLER: \(m)", "ERROR: \(m)"))
+        case .held(let m): log(job, tr("WARTET: \(m)", "ON HOLD: \(m)"))
         case .alert(let m): notify(job, m)
         case .recovered: notify(job, tr("Funktioniert wieder.", "Working again."))
         }

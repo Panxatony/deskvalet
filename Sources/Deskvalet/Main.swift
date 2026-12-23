@@ -1,5 +1,6 @@
 import ButlerKit
 import AppKit
+import HomeNetwork
 import SMBMount
 import SwiftUI
 import Workplace
@@ -23,6 +24,11 @@ enum Main {
         // Freigaben der eingerichteten Server: Deskvalet --shares
         if CommandLine.arguments.contains("--shares") {
             exit(SMBModule().printServerShares() ? 0 : 1)
+        }
+        // Erkanntes WLAN, VPNs und was die Regeln gerade erlauben: Deskvalet --network
+        if CommandLine.arguments.contains("--network") {
+            await SMBModule().printNetwork()
+            exit(0)
         }
         // Angeschlossene Docks, Displays und USB-Geräte: Deskvalet --devices
         if CommandLine.arguments.contains("--devices") {

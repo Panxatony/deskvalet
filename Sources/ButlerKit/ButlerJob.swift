@@ -20,6 +20,16 @@ public struct JobReport: Equatable, Sendable {
     }
 }
 
+/// Eine Voraussetzung fehlt, zum Beispiel das richtige Netz. Das ist kein Fehler: kein Rot, keine Mitteilung.
+public struct JobOnHold: Error {
+    public let reason: LocalizedText
+    public let retryAfter: TimeInterval
+    public init(reason: LocalizedText, retryAfter: TimeInterval) {
+        self.reason = reason
+        self.retryAfter = retryAfter
+    }
+}
+
 /// Fehler, die nur der Nutzer beheben kann, werden selten statt laufend wiederholt.
 public protocol JobFailure: Error {
     var needsUserAction: Bool { get }

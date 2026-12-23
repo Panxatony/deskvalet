@@ -18,6 +18,8 @@ selected apps only when a known dock or display is connected. See [README.md](RE
 ## Layout
 
 - `Sources/ButlerKit`: scheduling, retries, status and localization. Knows nothing about SMB or docks.
+- `Sources/HomeNetwork`: home Wi-Fi and VPN detection, and the rule that decides whether a share may connect.
+  `ConnectRule.access` and `AwayTracker` are pure and testable without a network.
 - `Sources/SMBMount`: mounting, write probe, share listing, server discovery.
 - `Sources/Workplace`: device detection and the logic for opening and quitting apps.
   `WorkplaceEngine` and `Countdown` are pure and take the time as a parameter, so they are testable without hardware.
@@ -29,11 +31,13 @@ A new feature is a `ButlerModule`, registered in `Butler.init`. Recurring checks
 ## Rules
 
 - **Never launch the app or control the user's Mac without asking.** Starting the binary without a known
-  option opens a second menu bar icon. Safe options: `--check`, `--servers`, `--shares`, `--devices`.
+  option opens a second menu bar icon. Safe options: `--check`, `--servers`, `--shares`, `--devices`, `--network`.
   Only run them after a successful build: an older binary ignores unknown options and starts the app.
   `--check` really mounts the configured shares.
 - Every user-visible text goes through `tr("Deutsch", "English")`. A test catches German text outside `tr`.
 - Never log passwords or pass them as process arguments. `PasswordPrompt` types them into a pseudo-terminal.
+- `JobOnHold` means a precondition is missing. It is not a fault: no red bell, no notification. The network rule is checked
+  before the keychain and the server are touched.
 - Never force-quit apps and never unmount shares by force.
 - Never delete a user's file. The write probe removes only the file it created itself.
 - Stored settings must stay readable: new fields in saved types need a default when decoding, plus a test.
@@ -49,6 +53,9 @@ A new feature is a `ButlerModule`, registered in `Butler.init`. Recurring checks
 - `smbutil` must run under `/usr/bin/script`. Started directly with `posix_spawn` on a pseudo-terminal, it reports
   a failed login without ever asking for the password.
 - `smbutil` does not ask for a password if the account already has a session with that server, so such a run does not test the login.
+- macOS hides the ARP table and the Wi-Fi name from apps. The `NetworkSignature` in the dynamic store is readable without permission.
+- Ejecting an SMB share whose server is gone succeeds, but takes about a minute. Do not treat the wait as a failure.
+- A VPN app can report "connected" before any data flows. Check that the server answers before using the password.
 - Thunderbolt docks are identified by `UID`. Vendor and device IDs can be identical for different brands.
 - USB `locationID` changes with the port and must not be part of a device's identity.
 - Many USB serial numbers and display serial numbers are placeholders or zero.

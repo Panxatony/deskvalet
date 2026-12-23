@@ -3,6 +3,8 @@ import Observation
 
 public enum JobState: Equatable, Sendable {
     case waiting
+    /// Wartet auf eine Voraussetzung, siehe `JobOnHold`.
+    case onHold(LocalizedText)
     case ok(JobReport, Date)
     case failed(message: LocalizedText, needsUserAction: Bool)
 }
@@ -10,6 +12,7 @@ public enum JobState: Equatable, Sendable {
 public enum JobEvent: Sendable {
     case succeeded(JobReport)
     case failed(String)
+    case held(String)
     /// Störung hält an oder braucht den Nutzer. Kommt einmal pro Störung.
     case alert(String)
     case recovered
@@ -73,6 +76,13 @@ public final class JobRunner: Identifiable {
             failingSince = nil
             alerted = false
             delay = RetryPolicy.healthyInterval
+        case .failure(let hold as JobOnHold):
+            state = .onHold(hold.reason)
+            onEvent(job, .held(hold.reason.text))
+            failures = 0
+            failingSince = nil
+            alerted = false
+            delay = hold.retryAfter
         case .failure(let error):
             let needsUser = (error as? any JobFailure)?.needsUserAction ?? false
             let message = error.localizedDescription
