@@ -29,6 +29,7 @@ struct ButlerMenu: View {
                 }
             }
         }
+        ForEach(butler.modules, id: \.id) { $0.menu() }
         Divider()
         Button(tr("Jetzt verbinden und prüfen", "Connect and Check Now")) { butler.triggerAll() }.disabled(butler.runners.isEmpty)
         Button(tr("Einstellungen …", "Settings …"), action: openSettings).keyboardShortcut(",")

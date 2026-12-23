@@ -9,7 +9,9 @@ let package = Package(
         .target(name: "ButlerKit"),
         // Aufgabe 1: SMB-Shares mounten und auf Schreibbarkeit prüfen.
         .target(name: "SMBMount", dependencies: ["ButlerKit"], linkerSettings: [.linkedFramework("NetFS")]),
-        .executableTarget(name: "MrButler", dependencies: ["ButlerKit", "SMBMount"]),
-        .testTarget(name: "MrButlerTests", dependencies: ["ButlerKit", "SMBMount"]),
+        // Aufgabe 2: Apps nur am Arbeitsplatz starten, erkannt an Dock oder Display.
+        .target(name: "Workplace", dependencies: ["ButlerKit"], linkerSettings: [.linkedFramework("IOKit")]),
+        .executableTarget(name: "MrButler", dependencies: ["ButlerKit", "SMBMount", "Workplace"]),
+        .testTarget(name: "MrButlerTests", dependencies: ["ButlerKit", "SMBMount", "Workplace"]),
     ]
 )

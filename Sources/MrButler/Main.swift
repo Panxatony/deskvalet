@@ -2,6 +2,7 @@ import ButlerKit
 import AppKit
 import SMBMount
 import SwiftUI
+import Workplace
 
 @main
 enum Main {
@@ -23,6 +24,13 @@ enum Main {
         if CommandLine.arguments.contains("--shares") {
             exit(SMBModule().printServerShares() ? 0 : 1)
         }
+        // Angeschlossene Docks, Displays und USB-Geräte: MrButler --devices
+        if CommandLine.arguments.contains("--devices") {
+            for f in DeviceScanner.scan() {
+                print("\(f.isLikely ? "*" : " ") \(f.device.kind.rawValue)\t\(f.device.name)" + (f.device.isUnique ? "" : tr(" (nur Modell)", " (model only)")))
+            }
+            exit(0)
+        }
         MrButlerApp.main()
     }
 }
@@ -41,13 +49,13 @@ struct MrButlerApp: App {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate {
     let butler = Butler()
     private var window: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         butler.start()
-        if butler.runners.isEmpty { showSettings() }
+        if !butler.modules.contains(where: \.isConfigured) { showSettings() }
     }
 
     /// Erneutes Öffnen der laufenden App zeigt die Einstellungen.
@@ -57,28 +65,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func showSettings() {
-        if window == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(butler: butler)))
-            w.title = "Mr Butler"
-            w.styleMask = [.titled, .closable]
-            w.isReleasedWhenClosed = false
-            w.collectionBehavior = [.moveToActiveSpace]
-            w.delegate = self
-            w.center()
-            window = w
-        }
-        // Reine Menüleisten-Apps holt macOS nicht zuverlässig nach vorn. Solange das Fenster
-        // offen ist, läuft Mr Butler deshalb als normale App mit Dock-Symbol.
-        NSApp.setActivationPolicy(.regular)
-        // Erst wenn das Menü geschlossen ist, sonst bekommt die vorige App den Fokus zurück.
-        DispatchQueue.main.async { [window] in
-            NSApp.activate(ignoringOtherApps: true)
-            window?.makeKeyAndOrderFront(nil)
-            window?.orderFrontRegardless()
-        }
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        let w = window ?? WindowPresenter.make(SettingsView(butler: butler))
+        window = w
+        WindowPresenter.shared.present(w)
     }
 }

@@ -26,15 +26,16 @@ final class Butler {
     @ObservationIgnored private var lastPath: String?
 
     init() {
-        modules = [SMBModule()]
+        modules = [SMBModule(), WorkplaceModule()]
         for m in modules { m.onJobsChanged = { [weak self] in self?.reload() } }
     }
 
     var overall: Overall {
-        if runners.isEmpty { return .idle }
+        let own = modules.map(\.status)
+        if runners.isEmpty, own.allSatisfy({ $0 == .idle }) { return .idle }
         if runners.contains(where: { if case .failed = $0.state { true } else { false } }) { return .problem }
         if runners.contains(where: { $0.state == .waiting }) { return .checking }
-        if runners.contains(where: { if case .ok(let r, _) = $0.state { r.warning != nil } else { false } }) {
+        if runners.contains(where: { if case .ok(let r, _) = $0.state { r.warning != nil } else { false } }) || own.contains(.warning) {
             return .warning
         }
         return .ok
@@ -43,6 +44,7 @@ final class Butler {
     func start() {
         ButlerLog.write(tr("Mr Butler gestartet", "Mr Butler started"))
         reload()
+        modules.forEach { $0.start() }
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
