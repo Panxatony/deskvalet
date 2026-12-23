@@ -47,7 +47,7 @@ private func workplace(_ devices: [Device] = [dock], apps: [String] = ["mail"], 
     var e = WorkplaceEngine()
     _ = e.begin([on, off], present: [], isLogin: false, now: t0)
     #expect(e.update([on, off], present: [dock.id], now: at(100)) == [.launch(on.id)])
-    #expect(!Workplace().launchesOnConnect)
+    #expect(Workplace().launchesOnConnect)
 }
 
 @Test func anyDeviceIsEnough() {
@@ -175,4 +175,32 @@ func detectsPlaceholderSerials(_ s: String, _ real: Bool) {
     #expect(!s.isFresh(lastSeen: nil, now: at(3600)))
     #expect(LoginSession.current().id == LoginSession.current().id)
     #expect(LoginSession.current().start < .now)
+}
+
+/// Büro verlassen, unterwegs arbeiten, zurückkommen.
+@Test func launchesAgainAfterReturning() {
+    let w = workplace(onConnect: true)
+    var e = WorkplaceEngine()
+    _ = e.begin([w], present: [dock.id], isLogin: true, now: t0)
+    _ = e.update([w], present: [], now: at(100))
+    #expect(e.update([w], present: [], now: at(110)) == [.ask(w.id)])
+    e.answered(w.id)
+    #expect(e.update([w], present: [dock.id], now: at(9000)) == [.launch(w.id)])
+
+    // Dasselbe mit zugeklapptem Mac: im Ruhezustand abgezogen und wieder angeschlossen.
+    e.sleep()
+    e.wake(now: at(10000))
+    _ = e.update([w], present: [], now: at(10000))
+    #expect(e.update([w], present: [], now: at(10020)) == [.ask(w.id)])
+    e.answered(w.id)
+    e.sleep()
+    #expect(e.update([w], present: [dock.id], now: at(20000)) == [])
+    e.wake(now: at(20010))
+    #expect(e.update([w], present: [dock.id], now: at(20010)) == [.launch(w.id)])
+}
+
+/// Gespeicherte Arbeitsplätze behalten ihre Einstellung.
+@Test func keepsStoredConnectOption() throws {
+    let data = try JSONEncoder().encode([workplace(onConnect: false)])
+    #expect(try JSONDecoder().decode([Workplace].self, from: data).first?.launchesOnConnect == false)
 }

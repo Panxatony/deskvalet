@@ -42,7 +42,7 @@ public struct Workplace: Codable, Identifiable, Equatable, Sendable {
     public var devices: [Device] = []
     public var apps: [WorkplaceApp] = []
     /// Apps auch starten, wenn das Gerät erst nach der Anmeldung angeschlossen wird.
-    public var launchesOnConnect = false
+    public var launchesOnConnect = true
 
     public init() {}
 

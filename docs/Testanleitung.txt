@@ -27,6 +27,7 @@ Apps nur am Arbeitsplatz starten (optional)
    „Beim Anmelden starten“ ausschalten. Sonst starten sie weiterhin immer.
 3. Unter „Allgemein“ muss „Bei der Anmeldung starten“ für Mr Butler an sein.
 Wird das Gerät getrennt, fragt Mr Butler nach etwa 10 Sekunden, ob er die Apps beenden soll.
+Schließt du es später wieder an, startet er sie erneut (pro Arbeitsplatz abschaltbar).
 
 Farben der Glocke
   Grün      alles verbunden und beschreibbar
