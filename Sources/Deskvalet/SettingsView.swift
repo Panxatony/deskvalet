@@ -63,7 +63,9 @@ struct GeneralView: View {
             }
             Section {
                 Toggle(tr("Bei der Anmeldung starten", "Start at login"), isOn: .init(
-                    get: { status == .enabled || status == .requiresApproval }, set: change))
+                    get: { status == .enabled || status == .requiresApproval },
+                    // Nicht `set: change`: Daran stürzt der Compiler von Swift 6.3 ab.
+                    set: { change($0) }))
                     .disabled(!LoginItem.isInstalled && status != .enabled)
             } footer: {
                 if !LoginItem.isInstalled {
