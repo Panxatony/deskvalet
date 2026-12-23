@@ -1,7 +1,7 @@
 import Foundation
 
 /// Die laufende Anmeldung am Mac. Damit starten Apps nur einmal pro Anmeldung, auch wenn
-/// Mr Butler zwischendurch neu startet.
+/// Deskvalet zwischendurch neu startet.
 public struct LoginSession: Sendable {
     public let id: String
     public let start: Date

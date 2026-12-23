@@ -1,0 +1,52 @@
+name: Verify release
+
+# Releases are built, signed and notarized locally, so no signing keys live on GitHub.
+# This checks what users actually download.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v1.3
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      TEAM_ID: PJYYMPUMTX
+      BUNDLE_ID: de.vonhof-hunold.MrButler
+    steps:
+      - name: Download the disk image
+        run: gh release download "$TAG" --pattern '*.dmg' --output Deskvalet.dmg
+      - name: Checksum
+        run: shasum -a 256 Deskvalet.dmg | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Disk image signature and notarization
+        run: |
+          codesign --verify --strict --verbose=2 Deskvalet.dmg
+          xcrun stapler validate Deskvalet.dmg
+          spctl --assess --type open --context context:primary-signature --verbose=2 Deskvalet.dmg
+      - name: App signature, notarization and version
+        run: |
+          mkdir mnt
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint mnt Deskvalet.dmg
+          trap 'hdiutil detach -quiet mnt' EXIT
+          app="mnt/Deskvalet.app"
+          codesign --verify --deep --strict --verbose=2 \
+            -R="identifier \"$BUNDLE_ID\" and anchor apple generic and certificate leaf[subject.OU] = \"$TEAM_ID\"" "$app"
+          codesign --display --verbose=2 "$app" 2>&1 | grep -E 'flags=.*runtime'
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=2 "$app"
+          version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match app version $version"
+            exit 1
+          fi

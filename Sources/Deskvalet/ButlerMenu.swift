@@ -34,7 +34,7 @@ struct ButlerMenu: View {
         Button(tr("Jetzt verbinden und prüfen", "Connect and Check Now")) { butler.triggerAll() }.disabled(butler.runners.isEmpty)
         Button(tr("Einstellungen …", "Settings …"), action: openSettings).keyboardShortcut(",")
         Divider()
-        Button(tr("Mr Butler beenden", "Quit Mr Butler")) { NSApp.terminate(nil) }.keyboardShortcut("q")
+        Button(tr("Deskvalet beenden", "Quit Deskvalet")) { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 }
 

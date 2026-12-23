@@ -37,7 +37,7 @@ enum ButlerEvents {
 
 @MainActor
 enum ButlerLog {
-    static let url = URL.libraryDirectory.appending(path: "Logs/MrButler.log")
+    static let url = URL.libraryDirectory.appending(path: "Logs/Deskvalet.log")
 
     static func write(_ text: String) {
         let line = Data("\(Date.now.formatted(.iso8601)) \(text)\n".utf8)

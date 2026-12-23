@@ -36,7 +36,7 @@ private func workplace(_ devices: [Device] = [dock], apps: [String] = ["mail"], 
     #expect(late.isConnected(w.id))
 }
 
-@Test func doesNotLaunchWhenOnlyMrButlerRestarts() {
+@Test func doesNotLaunchWhenOnlyDeskvaletRestarts() {
     let w = workplace(onConnect: true)
     var e = WorkplaceEngine()
     #expect(e.begin([w], present: [dock.id], isLogin: false, now: t0) == [])
@@ -203,4 +203,39 @@ func detectsPlaceholderSerials(_ s: String, _ real: Bool) {
 @Test func keepsStoredConnectOption() throws {
     let data = try JSONEncoder().encode([workplace(onConnect: false)])
     #expect(try JSONDecoder().decode([Workplace].self, from: data).first?.launchesOnConnect == false)
+}
+
+@Test func readsWorkplacesFromOlderVersion() throws {
+    // So gespeichert von der ersten Fassung, ohne onDisconnect.
+    let old = #"[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"Dock","enabled":true,"launchesOnConnect":false,"devices":[{"kind":"thunderbolt","key":"a1","name":"Dock","isUnique":true}],"apps":[{"bundleID":"mail","name":"Mail","path":"/x"}]}]"#
+    let w = try #require(try JSONDecoder().decode([Workplace].self, from: Data(old.utf8)).first)
+    #expect(w.devices == [dock] && w.apps.count == 1 && !w.launchesOnConnect)
+    #expect(w.onDisconnect == .ask)
+    var changed = w
+    changed.onDisconnect = .countdown
+    #expect(try JSONDecoder().decode(Workplace.self, from: JSONEncoder().encode(changed)) == changed)
+}
+
+@Test func countdownEnds() {
+    let c = Countdown(now: t0)
+    #expect(c.remaining(now: t0) == 30)
+    #expect(!c.isOver(now: at(29)))
+    #expect(c.isOver(now: at(30)))
+    #expect(c.remaining(now: at(99)) == 0)
+}
+
+@Test func countdownWaitsDuringSleep() {
+    var c = Countdown(now: t0)
+    c.pause(now: at(5))
+    c.pause(now: at(8)) // Bildschirm und System melden den Ruhezustand getrennt.
+    #expect(!c.isOver(now: at(5000)))
+    c.resume(now: at(5000))
+    c.resume(now: at(5001))
+    #expect(c.remaining(now: at(5000)) == 25)
+    #expect(c.isOver(now: at(5025)))
+
+    var late = Countdown(now: t0)
+    late.pause(now: at(29))
+    late.resume(now: at(100))
+    #expect(late.remaining(now: at(100)) == 10)
 }

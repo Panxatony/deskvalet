@@ -1,0 +1,60 @@
+# Working on Deskvalet
+
+A macOS menu bar app that mounts SMB shares after login, checks that they are writable, and opens
+selected apps only when a known dock or display is connected. See [README.md](README.md) for the user's view.
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Run all tests | `swift test` |
+| Test against a real server (made-up user, expects a rejected login) | `DESKVALET_TEST_HOST=nas.local swift test` |
+| Release build | `swift build -c release --arch arm64 --product Deskvalet` |
+| Signed app and DMG in `dist/` | `./scripts/build.sh` |
+| The same, notarized | `NOTARY_PROFILE=<profile> ./scripts/build.sh` |
+
+`build.sh` stops if a volume named "Deskvalet" is mounted. Ask the user to eject it, do not eject it yourself.
+
+## Layout
+
+- `Sources/ButlerKit`: scheduling, retries, status and localization. Knows nothing about SMB or docks.
+- `Sources/SMBMount`: mounting, write probe, share listing, server discovery.
+- `Sources/Workplace`: device detection and the logic for opening and quitting apps.
+  `WorkplaceEngine` and `Countdown` are pure and take the time as a parameter, so they are testable without hardware.
+- `Sources/Deskvalet`: the app itself (menu, settings, keychain, windows).
+- `Tests/DeskvaletTests`: tests for the three libraries.
+
+A new feature is a `ButlerModule`, registered in `Butler.init`. Recurring checks are `ButlerJob`s run by `JobRunner`.
+
+## Rules
+
+- **Never launch the app or control the user's Mac without asking.** Starting the binary without a known
+  option opens a second menu bar icon. Safe options: `--check`, `--servers`, `--shares`, `--devices`.
+  Only run them after a successful build: an older binary ignores unknown options and starts the app.
+  `--check` really mounts the configured shares.
+- Every user-visible text goes through `tr("Deutsch", "English")`. A test catches German text outside `tr`.
+- Never log passwords or pass them as process arguments. `PasswordPrompt` types them into a pseudo-terminal.
+- Never force-quit apps and never unmount shares by force.
+- Never delete a user's file. The write probe removes only the file it created itself.
+- Stored settings must stay readable: new fields in saved types need a default when decoding, plus a test.
+- The app was called "Mr Butler" up to 1.2.1. The bundle identifier `de.vonhof-hunold.MrButler` and the keychain service
+  `Mr Butler SMB` keep the old name on purpose: changing them loses settings, passwords and macOS permissions.
+- Bonjour types in `FoundServer.types` must match `NSBonjourServices` in `Resources/Info.plist`. A test checks this.
+- No third-party dependencies. Apple Silicon only, macOS 15 or later, Swift 6 language mode.
+- Code comments are in German, documentation for GitHub is in English.
+- No personal data in the repository: no real server names, addresses, serial numbers or user names.
+
+## Pitfalls
+
+- `smbutil` must run under `/usr/bin/script`. Started directly with `posix_spawn` on a pseudo-terminal, it reports
+  a failed login without ever asking for the password.
+- `smbutil` does not ask for a password if the account already has a session with that server, so such a run does not test the login.
+- Thunderbolt docks are identified by `UID`. Vendor and device IDs can be identical for different brands.
+- USB `locationID` changes with the port and must not be part of a device's identity.
+- Many USB serial numbers and display serial numbers are placeholders or zero.
+
+## Releases
+
+Built, signed and notarized locally. Signing keys never go to GitHub. Raise `CFBundleShortVersionString` and
+`CFBundleVersion` in `Resources/Info.plist`, tag as `v<version>`, and attach the DMG to the GitHub release.
+`verify-release.yml` then checks signature, notarization and version of the published file.

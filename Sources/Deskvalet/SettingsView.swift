@@ -52,7 +52,7 @@ struct GeneralView: View {
                         .frame(width: 56, height: 56)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Mr Butler").font(.headline).foregroundStyle(.primary)
+                        Text("Deskvalet").font(.headline).foregroundStyle(.primary)
                         Text(AppInfo.version)
                         Text(AppInfo.copyright)
                     }
@@ -67,7 +67,7 @@ struct GeneralView: View {
                     .disabled(!LoginItem.isInstalled && status != .enabled)
             } footer: {
                 if !LoginItem.isInstalled {
-                    Text(tr("Bewege Mr Butler zuerst in den Ordner „Programme“.", "Move Mr Butler to the Applications folder first."))
+                    Text(tr("Bewege Deskvalet zuerst in den Ordner „Programme“.", "Move Deskvalet to the Applications folder first."))
                 } else if status == .requiresApproval {
                     HStack {
                         Text(tr("macOS wartet auf deine Freigabe.", "macOS is waiting for your approval."))
@@ -87,8 +87,8 @@ struct GeneralView: View {
                     Text(verbatim: "English").tag(LanguageChoice.english)
                 }
             } footer: {
-                Text(tr("Dialoge von macOS folgen erst nach einem Neustart von Mr Butler.",
-                        "macOS dialogs follow after you restart Mr Butler."))
+                Text(tr("Dialoge von macOS folgen erst nach einem Neustart von Deskvalet.",
+                        "macOS dialogs follow after you restart Deskvalet."))
             }
             Section {
                 LabeledContent(tr("Protokoll", "Log")) {

@@ -1,0 +1,53 @@
+Deskvalet 1.3
+
+Deskvalet connects your network drives (SMB) after login and checks that they
+are really writable. If you like, it opens apps only at your workplace, recognized
+by a dock or display. The bell in the menu bar shows the status.
+
+Requirements: a Mac with Apple silicon (M1 or later) and macOS 15 or later.
+
+Install
+1. Open “Deskvalet.dmg” and drag Deskvalet to “Applications”.
+2. Open Deskvalet from Applications. The settings appear.
+3. “Add Share …”: click a server in the list or type its address
+   (for example smb://nas.local), then enter user name and password.
+   Click “Show Shares”, select the shares, then “Save”.
+   You can also type smb://nas.local/ShareName directly.
+4. Allow the macOS requests (local network, network volumes, notifications).
+
+Updating from “Mr Butler” (the former name)
+1. Quit Mr Butler and delete “Mr Butler.app” from Applications.
+2. Install and open Deskvalet as described above. Shares and passwords are kept.
+3. Under “General”, check that “Start at login” is on.
+
+Server not in the list?
+System Settings > Privacy & Security > Local Network:
+Deskvalet must be turned on there. Otherwise type the address yourself.
+
+Open apps only at your workplace (optional)
+1. Connect your dock or display, then go to Settings > “Workplace Apps” >
+   “Add Workplace …”. Select the device and add apps.
+2. Remove these apps from the macOS login items and turn off “Open at login”
+   in the apps themselves. Otherwise they will still always open.
+3. “Start at login” under “General” must be on for Deskvalet.
+When you disconnect the device, Deskvalet asks after about 10 seconds whether to quit the apps.
+Under “When disconnected” you can choose a 30-second countdown instead.
+When you connect it again, the apps open again (can be turned off per workplace).
+
+Bell colors
+  Green      everything connected and writable
+  Yellow !   notice, for example an app was not found
+  Red !      not connected or not writable
+  Neutral    nothing set up, or the first check is running
+
+Good to know
+- For the write test, Deskvalet briefly creates a hidden 4 KB file on the share
+  (“.deskvalet-schreibtest-…”) and deletes it again.
+- Your password is stored only in your keychain.
+- Deskvalet connects only to the servers you enter.
+- The log is under Settings > General > “Show in Finder”. It contains share,
+  server and app names, but no passwords.
+
+Uninstall
+Delete the shares in the settings (this also deletes the passwords), turn off
+“Start at login” under “General”, quit Deskvalet and delete it from Applications.

@@ -14,7 +14,7 @@ struct SharesView: View {
             Section {
                 if module.shares.isEmpty {
                     ContentUnavailableView(tr("Noch kein Share eingerichtet", "No share set up yet"), systemImage: module.symbol,
-                                           description: Text(tr("Mr Butler verbindet eingerichtete Shares nach der Anmeldung und prüft, ob sie beschreibbar sind.", "Mr Butler connects your shares after login and checks that they are writable.")))
+                                           description: Text(tr("Deskvalet verbindet eingerichtete Shares nach der Anmeldung und prüft, ob sie beschreibbar sind.", "Deskvalet connects your shares after login and checks that they are writable.")))
                         .frame(maxWidth: .infinity)
                 }
                 ForEach(module.shares) { share in row(share) }
@@ -98,7 +98,7 @@ struct ShareEditor: View {
                     if let error {
                         Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
                     } else if server != nil, found == nil {
-                        Text(tr("Ohne Freigabenamen zeigt Mr Butler die Freigaben des Servers zur Auswahl.", "Without a share name, Mr Butler lists the server’s shares for you to choose from."))
+                        Text(tr("Ohne Freigabenamen zeigt Deskvalet die Freigaben des Servers zur Auswahl.", "Without a share name, Deskvalet lists the server’s shares for you to choose from."))
                     }
                 }
                 if showsServers { serverSection }
@@ -162,11 +162,11 @@ struct ShareEditor: View {
             if browser.servers.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     if browser.denied {
-                        Text(tr("macOS erlaubt Mr Butler den Zugriff auf das lokale Netzwerk nicht.",
-                                "macOS does not allow Mr Butler to access the local network."))
+                        Text(tr("macOS erlaubt Deskvalet den Zugriff auf das lokale Netzwerk nicht.",
+                                "macOS does not allow Deskvalet to access the local network."))
                     } else {
-                        Text(tr("Bisher kein Server gefunden. Zeigt der Finder deinen Server an, prüfe, ob Mr Butler auf das lokale Netzwerk zugreifen darf. Du kannst die Adresse auch oben eintragen.",
-                                "No server found so far. If Finder shows your server, check that Mr Butler may access the local network. You can also enter the address above."))
+                        Text(tr("Bisher kein Server gefunden. Zeigt der Finder deinen Server an, prüfe, ob Deskvalet auf das lokale Netzwerk zugreifen darf. Du kannst die Adresse auch oben eintragen.",
+                                "No server found so far. If Finder shows your server, check that Deskvalet may access the local network. You can also enter the address above."))
                     }
                     Button(tr("Einstellungen für lokales Netzwerk öffnen", "Open Local Network Settings")) {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork")!)

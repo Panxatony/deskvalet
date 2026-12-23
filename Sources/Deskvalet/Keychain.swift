@@ -10,6 +10,7 @@ struct KeychainError: LocalizedError {
 }
 
 enum Keychain {
+    /// Der Dienst trägt noch den früheren Namen „Mr Butler“, sonst wären gespeicherte Passwörter nicht mehr auffindbar.
     private static func query(_ account: String) -> [CFString: Any] {
         [kSecClass: kSecClassGenericPassword, kSecAttrService: "Mr Butler SMB", kSecAttrAccount: account]
     }
@@ -25,7 +26,7 @@ enum Keychain {
     }
 
     static func set(_ password: String, account: String, label: String) throws {
-        let values: [CFString: Any] = [kSecValueData: Data(password.utf8), kSecAttrLabel: "Mr Butler: \(label)"]
+        let values: [CFString: Any] = [kSecValueData: Data(password.utf8), kSecAttrLabel: "Deskvalet: \(label)"]
         var s = SecItemUpdate(query(account) as CFDictionary, values as CFDictionary)
         if s == errSecItemNotFound {
             s = SecItemAdd(query(account).merging(values) { $1 } as CFDictionary, nil)

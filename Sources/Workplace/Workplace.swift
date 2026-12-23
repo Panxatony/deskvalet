@@ -34,6 +34,11 @@ public struct WorkplaceApp: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// Was mit den Apps geschieht, wenn alle Geräte getrennt sind.
+public enum DisconnectAction: String, Codable, CaseIterable, Sendable {
+    case ask, countdown, keep
+}
+
 public struct Workplace: Codable, Identifiable, Equatable, Sendable {
     public var id = UUID()
     public var name = ""
@@ -43,8 +48,21 @@ public struct Workplace: Codable, Identifiable, Equatable, Sendable {
     public var apps: [WorkplaceApp] = []
     /// Apps auch starten, wenn das Gerät erst nach der Anmeldung angeschlossen wird.
     public var launchesOnConnect = true
+    public var onDisconnect = DisconnectAction.ask
 
     public init() {}
+
+    /// Einträge aus älteren Versionen haben noch nicht alle Felder.
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        enabled = try c.decode(Bool.self, forKey: .enabled)
+        devices = try c.decode([Device].self, forKey: .devices)
+        apps = try c.decode([WorkplaceApp].self, forKey: .apps)
+        launchesOnConnect = try c.decode(Bool.self, forKey: .launchesOnConnect)
+        onDisconnect = (try? c.decode(DisconnectAction.self, forKey: .onDisconnect)) ?? .ask
+    }
 
     public func isConnected(_ present: Set<String>) -> Bool { devices.contains { present.contains($0.id) } }
 }

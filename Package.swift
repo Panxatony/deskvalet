@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "MrButler",
+    name: "Deskvalet",
     platforms: [.macOS(.v15)],
     targets: [
         // Neutraler Kern: Zeitplanung, Status, Wiederholungen. Kennt kein SMB.
@@ -11,7 +11,7 @@ let package = Package(
         .target(name: "SMBMount", dependencies: ["ButlerKit"], linkerSettings: [.linkedFramework("NetFS")]),
         // Aufgabe 2: Apps nur am Arbeitsplatz starten, erkannt an Dock oder Display.
         .target(name: "Workplace", dependencies: ["ButlerKit"], linkerSettings: [.linkedFramework("IOKit")]),
-        .executableTarget(name: "MrButler", dependencies: ["ButlerKit", "SMBMount", "Workplace"]),
-        .testTarget(name: "MrButlerTests", dependencies: ["ButlerKit", "SMBMount", "Workplace"]),
+        .executableTarget(name: "Deskvalet", dependencies: ["ButlerKit", "SMBMount", "Workplace"]),
+        .testTarget(name: "DeskvaletTests", dependencies: ["ButlerKit", "SMBMount", "Workplace"]),
     ]
 )

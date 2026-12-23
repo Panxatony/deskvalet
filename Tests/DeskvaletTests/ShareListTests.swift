@@ -85,10 +85,10 @@ stty -echo </dev/tty; printf 'Password for nas: ' >/dev/tty; read -r p </dev/tty
 }
 
 /// Echter Server mit erfundenem Benutzer: smbutil muss wirklich nach dem Passwort fragen.
-/// Läuft nur mit MRBUTLER_TEST_HOST.
-@Test(.enabled(if: ProcessInfo.processInfo.environment["MRBUTLER_TEST_HOST"] != nil))
+/// Läuft nur mit DESKVALET_TEST_HOST.
+@Test(.enabled(if: ProcessInfo.processInfo.environment["DESKVALET_TEST_HOST"] != nil))
 func realServerAsksForPassword() throws {
-    let server = try #require(ServerAddress(ProcessInfo.processInfo.environment["MRBUTLER_TEST_HOST"]!))
+    let server = try #require(ServerAddress(ProcessInfo.processInfo.environment["DESKVALET_TEST_HOST"]!))
     #expect(throws: SMBError.listFailed(77)) {
         try ShareList.fetch(server: server, username: "gibtsnicht", password: "erfunden")
     }

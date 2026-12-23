@@ -1,6 +1,6 @@
-Mr Butler 1.3 – Testversion
+Deskvalet 1.3 – Testversion
 
-Mr Butler verbindet nach der Anmeldung deine Netzlaufwerke (SMB) und prüft,
+Deskvalet verbindet nach der Anmeldung deine Netzlaufwerke (SMB) und prüft,
 ob sie wirklich beschreibbar sind. Auf Wunsch startet er Apps nur am Arbeitsplatz,
 erkannt an Dock oder Display. Der Status steht als Glocke in der Menüleiste.
 
@@ -8,25 +8,31 @@ Voraussetzung: Mac mit Apple-Chip (M1 oder neuer), macOS 15 oder neuer
 und ein NAS oder Server mit SMB-Freigabe.
 
 Installieren
-1. „Mr Butler.dmg“ öffnen und Mr Butler auf „Programme“ ziehen.
-2. Mr Butler aus „Programme“ starten. Die Einstellungen öffnen sich.
+1. „Deskvalet.dmg“ öffnen und Deskvalet auf „Applications“ (Programme) ziehen.
+2. Deskvalet aus „Programme“ starten. Die Einstellungen öffnen sich.
 3. „Share hinzufügen …“: Server aus der Liste anklicken oder eintragen
    (z. B. smb://nas.local), dazu Benutzername und Passwort. „Freigaben anzeigen“
    klicken, Freigaben ankreuzen, dann „Sichern“.
    Du kannst auch direkt smb://nas.local/Freigabename eintragen.
 4. Die Abfragen von macOS erlauben (lokales Netzwerk, Netzwerkvolumes, Mitteilungen).
 
+Update von „Mr Butler“ (so hieß die App früher)
+1. Mr Butler beenden und „Mr Butler.app“ aus „Programme“ löschen.
+2. Deskvalet wie oben installieren und starten. Shares und Passwörter bleiben erhalten.
+3. Unter „Allgemein“ prüfen, ob „Bei der Anmeldung starten“ eingeschaltet ist.
+
 Server erscheint nicht in der Liste?
 Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk:
-Mr Butler muss dort eingeschaltet sein. Sonst die Adresse von Hand eintragen.
+Deskvalet muss dort eingeschaltet sein. Sonst die Adresse von Hand eintragen.
 
 Apps nur am Arbeitsplatz starten (optional)
 1. Dock oder Display anschließen, dann Einstellungen > „Apps am Arbeitsplatz“ >
    „Arbeitsplatz hinzufügen …“. Gerät ankreuzen und Apps hinzufügen.
 2. Diese Apps aus den Anmeldeobjekten von macOS entfernen und in den Apps selbst
    „Beim Anmelden starten“ ausschalten. Sonst starten sie weiterhin immer.
-3. Unter „Allgemein“ muss „Bei der Anmeldung starten“ für Mr Butler an sein.
-Wird das Gerät getrennt, fragt Mr Butler nach etwa 10 Sekunden, ob er die Apps beenden soll.
+3. Unter „Allgemein“ muss „Bei der Anmeldung starten“ für Deskvalet an sein.
+Wird das Gerät getrennt, fragt Deskvalet nach etwa 10 Sekunden, ob er die Apps beenden soll.
+Unter „Beim Trennen“ lässt sich stattdessen ein Countdown von 30 Sekunden einstellen.
 Schließt du es später wieder an, startet er sie erneut (pro Arbeitsplatz abschaltbar).
 
 Farben der Glocke
@@ -45,13 +51,14 @@ Bitte testen
 [ ] Freigabe ohne Schreibrecht, falls vorhanden: Wird sie rot?
 [ ] Mit Dock anmelden: Starten die Apps genau einmal? Ohne Dock: Bleiben sie aus?
 [ ] Dock trennen: Erscheint die Frage im Vordergrund?
+[ ] Mit Countdown: Enden die Apps nach 30 Sekunden, und hält „Weiterlaufen lassen“ sie offen?
 [ ] Ist etwas unklar oder störend?
 
 Gut zu wissen
-- Für den Schreibtest legt Mr Butler auf der Freigabe kurz eine versteckte Datei
-  (4 KB, „.mrbutler-schreibtest-…“) an und löscht sie wieder.
+- Für den Schreibtest legt Deskvalet auf der Freigabe kurz eine versteckte Datei
+  (4 KB, „.deskvalet-schreibtest-…“) an und löscht sie wieder.
 - Das Passwort liegt nur in deinem Schlüsselbund.
-- Mr Butler verbindet sich nur mit den Servern, die du einträgst.
+- Deskvalet verbindet sich nur mit den Servern, die du einträgst.
 
 Rückmeldung
 Bitte macOS-Version, Mac-Modell und die Meldung aus dem Menü schicken.
@@ -61,4 +68,4 @@ Darin stehen Share-Namen und Serveradressen, aber keine Passwörter.
 Entfernen
 Shares in den Einstellungen löschen (das löscht auch die Passwörter),
 unter „Allgemein“ den Start bei der Anmeldung ausschalten,
-Mr Butler beenden und aus „Programme“ löschen.
+Deskvalet beenden und aus „Programme“ löschen.

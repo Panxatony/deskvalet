@@ -42,7 +42,7 @@ final class Butler {
     }
 
     func start() {
-        ButlerLog.write(tr("Mr Butler gestartet", "Mr Butler started"))
+        ButlerLog.write(tr("Deskvalet gestartet", "Deskvalet started"))
         reload()
         modules.forEach { $0.start() }
         NSWorkspace.shared.notificationCenter.addObserver(

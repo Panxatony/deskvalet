@@ -4,6 +4,12 @@ import Observation
 import SwiftUI
 import Workplace
 
+/// Sekunden für die Anzeige im Fenster.
+@MainActor @Observable
+final class CountdownDisplay {
+    var seconds = Int(Countdown.duration)
+}
+
 @MainActor @Observable
 final class WorkplaceModule: ButlerModule {
     let id = "workplace"
@@ -24,6 +30,8 @@ final class WorkplaceModule: ButlerModule {
     @ObservationIgnored private var started = Date.now
     @ObservationIgnored private var questions: [UUID] = []
     @ObservationIgnored private var question: (id: UUID, window: NSWindow)?
+    @ObservationIgnored private var countdown: Countdown?
+    @ObservationIgnored private var ticking: Task<Void, Never>?
 
     private static let key = "workplace.list"
     private static let sessionKey = "workplace.lastSession"
@@ -64,11 +72,13 @@ final class WorkplaceModule: ButlerModule {
 
     private func sleep() {
         engine.sleep()
+        countdown?.pause(now: .now)
         timer?.cancel()
     }
 
     private func wake() {
         engine.wake(now: .now)
+        countdown?.resume(now: .now)
         monitor.rescan()
         update()
     }
@@ -78,7 +88,7 @@ final class WorkplaceModule: ButlerModule {
         for w in workplaces where now.contains(w.id) != connected.contains(w.id) {
             let seconds = Int(Date.now.timeIntervalSince(started))
             ButlerLog.write(now.contains(w.id)
-                ? tr("\(w.name) – erkannt, \(seconds) s nach dem Start von Mr Butler", "\(w.name) – detected \(seconds) s after Mr Butler started")
+                ? tr("\(w.name) – erkannt, \(seconds) s nach dem Start von Deskvalet", "\(w.name) – detected \(seconds) s after Deskvalet started")
                 : tr("\(w.name) – getrennt", "\(w.name) – disconnected"))
         }
         connected = now
@@ -149,20 +159,40 @@ final class WorkplaceModule: ButlerModule {
         while question == nil, !questions.isEmpty {
             let id = questions.removeFirst()
             let apps = openApps(id)
-            guard let w = workplaces.first(where: { $0.id == id }), !apps.isEmpty else {
+            guard let w = workplaces.first(where: { $0.id == id }), !apps.isEmpty, w.onDisconnect != .keep else {
                 engine.answered(id)
                 continue
             }
-            let window = WindowPresenter.make(QuitQuestion(place: w.name, apps: apps) { [weak self] quit in
+            let display = w.onDisconnect == .countdown ? CountdownDisplay() : nil
+            let window = WindowPresenter.make(QuitQuestion(place: w.name, apps: apps, countdown: display) { [weak self] quit in
                 if quit { self?.quitApps(id) }
                 self?.question?.window.close()
             })
             window.level = .floating
             question = (id, window)
             WindowPresenter.shared.present(window) { [weak self] in
+                self?.ticking?.cancel()
+                self?.countdown = nil
                 self?.question = nil
                 self?.engine.answered(id)
                 self?.askNext()
+            }
+            if let display { startCountdown(id, display) }
+        }
+    }
+
+    private func startCountdown(_ id: UUID, _ display: CountdownDisplay) {
+        countdown = Countdown(now: .now)
+        ticking = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self, let countdown, question?.id == id else { return }
+                if countdown.isOver(now: .now) {
+                    quitApps(id)
+                    question?.window.close()
+                    return
+                }
+                display.seconds = Int(countdown.remaining(now: .now).rounded(.up))
+                try? await Task.sleep(for: .milliseconds(250))
             }
         }
     }

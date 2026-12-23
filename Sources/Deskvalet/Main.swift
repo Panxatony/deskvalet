@@ -7,11 +7,11 @@ import Workplace
 @main
 enum Main {
     @MainActor static func main() async {
-        // Diagnose im Terminal: MrButler --check
+        // Diagnose im Terminal: Deskvalet --check
         if CommandLine.arguments.contains("--check") {
             exit(await Butler.checkOnce() ? 0 : 1)
         }
-        // Per mDNS sichtbare SMB-Server: MrButler --servers
+        // Per mDNS sichtbare SMB-Server: Deskvalet --servers
         if CommandLine.arguments.contains("--servers") {
             let browser = ServerBrowser()
             browser.start()
@@ -20,22 +20,22 @@ enum Main {
             for s in browser.servers { print("\(s.name)\(s.announcesSMB ? "" : tr(" (ohne SMB-Ankündigung)", " (SMB not announced)")): \((try? await s.address()) ?? tr("nicht auflösbar", "cannot be resolved"))") }
             exit(browser.servers.isEmpty ? 1 : 0)
         }
-        // Freigaben der eingerichteten Server: MrButler --shares
+        // Freigaben der eingerichteten Server: Deskvalet --shares
         if CommandLine.arguments.contains("--shares") {
             exit(SMBModule().printServerShares() ? 0 : 1)
         }
-        // Angeschlossene Docks, Displays und USB-Geräte: MrButler --devices
+        // Angeschlossene Docks, Displays und USB-Geräte: Deskvalet --devices
         if CommandLine.arguments.contains("--devices") {
             for f in DeviceScanner.scan() {
                 print("\(f.isLikely ? "*" : " ") \(f.device.kind.rawValue)\t\(f.device.name)" + (f.device.isUnique ? "" : tr(" (nur Modell)", " (model only)")))
             }
             exit(0)
         }
-        MrButlerApp.main()
+        DeskvaletApp.main()
     }
 }
 
-struct MrButlerApp: App {
+struct DeskvaletApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
@@ -43,7 +43,7 @@ struct MrButlerApp: App {
             ButlerMenu(butler: delegate.butler, openSettings: delegate.showSettings)
         } label: {
             Image(nsImage: MenuIcon.image(for: delegate.butler.overall))
-                .accessibilityLabel("Mr Butler: \(delegate.butler.overall.text)")
+                .accessibilityLabel("Deskvalet: \(delegate.butler.overall.text)")
         }
     }
 }

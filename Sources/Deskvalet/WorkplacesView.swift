@@ -15,8 +15,8 @@ struct WorkplacesView: View {
         Form {
             if login != .enabled, !module.workplaces.isEmpty {
                 Section {
-                    Label(tr("Mr Butler startet nicht bei der Anmeldung und kann deshalb danach keine Apps starten. Schalte unter „Allgemein“ den Start bei der Anmeldung ein.",
-                             "Mr Butler does not start at login, so it cannot open apps after login. Turn on “Start at login” under General."),
+                    Label(tr("Deskvalet startet nicht bei der Anmeldung und kann deshalb danach keine Apps starten. Schalte unter „Allgemein“ den Start bei der Anmeldung ein.",
+                             "Deskvalet does not start at login, so it cannot open apps after login. Turn on “Start at login” under General."),
                           systemImage: "exclamationmark.triangle")
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -24,7 +24,7 @@ struct WorkplacesView: View {
             Section {
                 if module.workplaces.isEmpty {
                     ContentUnavailableView(tr("Noch kein Arbeitsplatz eingerichtet", "No workplace set up yet"), systemImage: module.symbol,
-                                           description: Text(tr("Mr Butler startet ausgewählte Apps nach der Anmeldung nur, wenn dein Dock oder Display angeschlossen ist.", "Mr Butler opens selected apps after login only when your dock or display is connected.")))
+                                           description: Text(tr("Deskvalet startet ausgewählte Apps nach der Anmeldung nur, wenn dein Dock oder Display angeschlossen ist.", "Deskvalet opens selected apps after login only when your dock or display is connected.")))
                         .frame(maxWidth: .infinity)
                 }
                 ForEach(module.workplaces) { w in row(w) }
@@ -43,7 +43,7 @@ struct WorkplacesView: View {
             get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { w in
             Button(tr("Entfernen", "Remove"), role: .destructive) { module.remove(w.id) }
         } message: { _ in
-            Text(tr("Mr Butler startet die zugeordneten Apps dann nicht mehr. Laufende Apps bleiben offen.", "Mr Butler will no longer open its apps. Running apps stay open."))
+            Text(tr("Deskvalet startet die zugeordneten Apps dann nicht mehr. Laufende Apps bleiben offen.", "Deskvalet will no longer open its apps. Running apps stay open."))
         }
     }
 
@@ -91,6 +91,11 @@ struct WorkplaceEditor: View {
                 Section {
                     Toggle(tr("Apps auch starten, wenn das Gerät später angeschlossen wird", "Also open the apps when the device is connected later"),
                            isOn: $workplace.launchesOnConnect)
+                    Picker(tr("Beim Trennen", "When disconnected"), selection: $workplace.onDisconnect) {
+                        Text(tr("Fragen", "Ask")).tag(DisconnectAction.ask)
+                        Text(tr("Apps nach Countdown beenden", "Quit apps after a countdown")).tag(DisconnectAction.countdown)
+                        Text(tr("Apps weiterlaufen lassen", "Keep apps running")).tag(DisconnectAction.keep)
+                    }
                 }
                 Section {
                     ForEach(workplace.apps) { app in appRow(app) }
@@ -237,22 +242,31 @@ struct AppLabel: View {
 struct QuitQuestion: View {
     let place: String
     let apps: [WorkplaceApp]
+    /// Gesetzt, wenn die Apps ohne Eingriff beendet werden.
+    var countdown: CountdownDisplay?
     let answer: (Bool) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(tr("„\(place)“ ist getrennt. Apps beenden?", "“\(place)” is disconnected. Quit its apps?"))
+            Text(countdown == nil ? tr("„\(place)“ ist getrennt. Apps beenden?", "“\(place)” is disconnected. Quit its apps?")
+                : tr("„\(place)“ ist getrennt. Apps werden beendet.", "“\(place)” is disconnected. Its apps will quit."))
                 .font(.headline)
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(apps.prefix(8)) { AppLabel(app: $0) }
                 if apps.count > 8 { Text(tr("und \(apps.count - 8) weitere", "and \(apps.count - 8) more")).foregroundStyle(.secondary) }
+            }
+            if let countdown {
+                ProgressView(value: Double(countdown.seconds), total: Countdown.duration) {
+                    Text(countdown.seconds == 1 ? tr("Noch 1 Sekunde", "1 second left")
+                        : tr("Noch \(countdown.seconds) Sekunden", "\(countdown.seconds) seconds left")).monospacedDigit()
+                }
             }
             Text(tr("Hat eine App ungesicherte Änderungen, fragt sie vor dem Beenden selbst nach.", "Apps with unsaved changes will ask you before they quit."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
             HStack {
                 Spacer()
-                Button(tr("Apps beenden", "Quit Apps")) { answer(true) }
+                Button(countdown == nil ? tr("Apps beenden", "Quit Apps") : tr("Jetzt beenden", "Quit Now")) { answer(true) }
                 // Auf der Eingabetaste, damit niemand beim Tippen versehentlich Apps beendet.
                 Button(tr("Weiterlaufen lassen", "Keep Running")) { answer(false) }.keyboardShortcut(.defaultAction)
             }

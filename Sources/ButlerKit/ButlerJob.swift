@@ -1,6 +1,6 @@
 import Foundation
 
-/// Eine wiederkehrende Aufgabe. Neue Fähigkeiten von Mr Butler implementieren nur dieses Protokoll;
+/// Eine wiederkehrende Aufgabe. Neue Fähigkeiten von Deskvalet implementieren nur dieses Protokoll;
 /// Zeitplanung, Wiederholung, Status und Mitteilungen übernimmt der `JobRunner`.
 public protocol ButlerJob: Sendable {
     /// Bleibt über Neustarts und Änderungen hinweg gleich.

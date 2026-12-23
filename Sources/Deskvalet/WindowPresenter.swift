@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Zeigt Fenster zuverlässig im Vordergrund. Reine Menüleisten-Apps holt macOS nicht immer nach
-/// vorn. Solange ein Fenster offen ist, läuft Mr Butler deshalb als normale App mit Dock-Symbol.
+/// vorn. Solange ein Fenster offen ist, läuft Deskvalet deshalb als normale App mit Dock-Symbol.
 @MainActor
 final class WindowPresenter: NSObject, NSWindowDelegate {
     static let shared = WindowPresenter()
@@ -10,7 +10,7 @@ final class WindowPresenter: NSObject, NSWindowDelegate {
 
     static func make(_ content: some View) -> NSWindow {
         let w = NSWindow(contentViewController: NSHostingController(rootView: content))
-        w.title = "Mr Butler"
+        w.title = "Deskvalet"
         w.styleMask = [.titled, .closable]
         w.isReleasedWhenClosed = false
         w.collectionBehavior = [.moveToActiveSpace]

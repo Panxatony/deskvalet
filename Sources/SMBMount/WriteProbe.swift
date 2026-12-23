@@ -14,7 +14,7 @@ public enum WriteProbe {
         guard MountTable.cString(fs.f_fstypename) == requiredType else { throw SMBError.notSMB(directory) }
 
         // Fester Name pro Installation: Ein Rest nach einem Absturz wird beim nächsten Mal ersetzt.
-        let name = ".mrbutler-schreibtest-\(id)"
+        let name = ".deskvalet-schreibtest-\(id)"
         let data = (0..<4096).map { _ in UInt8.random(in: .min ... .max) }
         do {
             try write(data, dir: dir, name: name)

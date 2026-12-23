@@ -79,15 +79,15 @@ private func tempDir() throws -> URL {
     #expect((1...6).map(RetryPolicy.delay) == [5, 10, 20, 40, 60, 60])
 }
 
-/// Läuft nur mit MRBUTLER_TEST_URL, _USER und _PASSWORD gegen einen echten Server.
-@Test(.enabled(if: ProcessInfo.processInfo.environment["MRBUTLER_TEST_URL"] != nil))
+/// Läuft nur mit DESKVALET_TEST_URL, _USER und _PASSWORD gegen einen echten Server.
+@Test(.enabled(if: ProcessInfo.processInfo.environment["DESKVALET_TEST_URL"] != nil))
 func realServer() throws {
     let env = ProcessInfo.processInfo.environment
-    let c = try ShareConfig(address: env["MRBUTLER_TEST_URL"]!, username: env["MRBUTLER_TEST_USER"]!)
+    let c = try ShareConfig(address: env["DESKVALET_TEST_URL"]!, username: env["DESKVALET_TEST_USER"]!)
     #expect(throws: SMBError.self) {
         try ShareCheck.run(config: c, installID: "test") { "falsch-\(UUID())" }
     }
-    let path = try ShareCheck.run(config: c, installID: "test") { env["MRBUTLER_TEST_PASSWORD"]! }
+    let path = try ShareCheck.run(config: c, installID: "test") { env["DESKVALET_TEST_PASSWORD"]! }
     defer { unmount(path, 0) }
     // Zweiter Lauf nutzt den bestehenden Mount und braucht kein Passwort.
     let again = try ShareCheck.run(config: c, installID: "test") { throw SMBError.missingPassword }

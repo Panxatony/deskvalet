@@ -6,7 +6,8 @@ import AppKit
 let volume = URL(filePath: CommandLine.arguments[1])
 let size = NSSize(width: 680, height: 480)
 let icons: [(name: String, x: UInt32, y: UInt32)] = [
-    ("Kurzanleitung.txt", 570, 345), ("Mr Butler.app", 170, 130), ("Programme", 510, 130),
+    // Nach Name sortiert, wie es die .DS_Store verlangt.
+    ("Applications", 510, 130), ("Deskvalet.app", 170, 130), ("Kurzanleitung.txt", 595, 345), ("Quick Guide.txt", 460, 345),
 ]
 
 // MARK: Hintergrundbild
@@ -39,10 +40,10 @@ func draw(scale: Int) -> NSBitmapImageRep {
     NSRect(x: 40, y: size.height - 240, width: size.width - 80, height: 1).fill()
 
     let steps = [
-        ("Auf „Programme“ ziehen", "Mr Butler liegt dann bei deinen Apps."),
-        ("Aus „Programme“ starten", "Die Einstellungen öffnen sich von selbst."),
-        ("Share hinzufügen", "Server anklicken, anmelden, Freigaben ankreuzen."),
-        ("Abfragen von macOS erlauben", "Glocke grün: verbunden und beschreibbar."),
+        ("Drag Deskvalet to Applications", "Deskvalet auf „Applications“ (Programme) ziehen"),
+        ("Open it from Applications", "Aus dem Ordner „Programme“ starten"),
+        ("Add a share or a workplace", "Share oder Arbeitsplatz hinzufügen"),
+        ("Allow the macOS requests", "Abfragen von macOS erlauben"),
     ]
     for (i, step) in steps.enumerated() {
         let top = size.height - 262 - CGFloat(i) * 50
