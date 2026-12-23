@@ -31,7 +31,7 @@ Open apps only at your workplace (optional)
    in the apps themselves. Otherwise they will still always open.
 3. “Start at login” under “General” must be on for Deskvalet.
 When you disconnect the device, Deskvalet asks after about 10 seconds whether to quit the apps.
-Under “When disconnected” you can choose a 30-second countdown instead.
+Under “When disconnected” you can choose a countdown of 10 or 30 seconds instead.
 When you connect it again, the apps open again (can be turned off per workplace).
 
 Bell colors

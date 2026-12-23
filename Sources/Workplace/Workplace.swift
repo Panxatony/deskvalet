@@ -49,6 +49,8 @@ public struct Workplace: Codable, Identifiable, Equatable, Sendable {
     /// Apps auch starten, wenn das Gerät erst nach der Anmeldung angeschlossen wird.
     public var launchesOnConnect = true
     public var onDisconnect = DisconnectAction.ask
+    /// Gilt nur für `.countdown`.
+    public var countdownSeconds = Countdown.standard
 
     public init() {}
 
@@ -62,6 +64,8 @@ public struct Workplace: Codable, Identifiable, Equatable, Sendable {
         apps = try c.decode([WorkplaceApp].self, forKey: .apps)
         launchesOnConnect = try c.decode(Bool.self, forKey: .launchesOnConnect)
         onDisconnect = (try? c.decode(DisconnectAction.self, forKey: .onDisconnect)) ?? .ask
+        let seconds = try? c.decode(Int.self, forKey: .countdownSeconds)
+        countdownSeconds = seconds.flatMap { Countdown.choices.contains($0) ? $0 : nil } ?? Countdown.standard
     }
 
     public func isConnected(_ present: Set<String>) -> Bool { devices.contains { present.contains($0.id) } }

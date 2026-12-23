@@ -45,7 +45,7 @@ fi
 mkdir "$WORK/dmg"
 ditto "$APP" "$WORK/dmg/$NAME.app"
 ln -s /Applications "$WORK/dmg/Applications"
-cp docs/Testanleitung.txt "$WORK/dmg/Kurzanleitung.txt"
+cp docs/Kurzanleitung.txt "$WORK/dmg/Kurzanleitung.txt"
 cp docs/QuickGuide.txt "$WORK/dmg/Quick Guide.txt"
 hdiutil create -quiet -volname "$NAME" -srcfolder "$WORK/dmg" -fs APFS -format UDRW -size 40m "$WORK/rw.dmg"
 hdiutil attach -quiet -nobrowse -noautoopen "$WORK/rw.dmg"

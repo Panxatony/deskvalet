@@ -23,7 +23,7 @@ really writable, and opens your desk apps only when you are at your desk.</p>
 **Workplace apps**
 
 - Opens selected apps only when a chosen Thunderbolt dock, USB dock or external display is connected.
-- When you unplug, it asks whether to quit those apps, quits them after a 30-second countdown, or leaves them alone. You choose.
+- When you unplug, it asks whether to quit those apps, quits them after a countdown of 10 or 30 seconds, or leaves them alone. You choose.
 - Apps are never force-quit, so they can still ask about unsaved changes.
 
 ![Workplace apps with an office dock](docs/images/workplace-apps.png)

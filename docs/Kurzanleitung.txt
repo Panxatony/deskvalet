@@ -1,4 +1,4 @@
-Deskvalet 1.3 – Testversion
+Deskvalet 1.3
 
 Deskvalet verbindet nach der Anmeldung deine Netzlaufwerke (SMB) und prüft,
 ob sie wirklich beschreibbar sind. Auf Wunsch startet er Apps nur am Arbeitsplatz,
@@ -32,7 +32,7 @@ Apps nur am Arbeitsplatz starten (optional)
    „Beim Anmelden starten“ ausschalten. Sonst starten sie weiterhin immer.
 3. Unter „Allgemein“ muss „Bei der Anmeldung starten“ für Deskvalet an sein.
 Wird das Gerät getrennt, fragt Deskvalet nach etwa 10 Sekunden, ob er die Apps beenden soll.
-Unter „Beim Trennen“ lässt sich stattdessen ein Countdown von 30 Sekunden einstellen.
+Unter „Beim Trennen“ lässt sich stattdessen ein Countdown von 10 oder 30 Sekunden einstellen.
 Schließt du es später wieder an, startet er sie erneut (pro Arbeitsplatz abschaltbar).
 
 Farben der Glocke
@@ -41,29 +41,13 @@ Farben der Glocke
   Rot !     nicht verbunden oder nicht beschreibbar
   Neutral   nichts eingerichtet oder erste Prüfung läuft
 
-Bitte testen
-[ ] Erscheint dein Server unter „Server im Netzwerk“?
-[ ] Zeigt „Freigaben anzeigen“ alle Freigaben, die du erwartest?
-[ ] Wird die Glocke nach dem Einrichten grün?
-[ ] Mac neu starten und anmelden: Wird sie von selbst wieder grün?
-[ ] NAS kurz vom Netz trennen: Wird sie nach „Jetzt verbinden und prüfen“ rot
-    und nach dem Verbinden wieder grün?
-[ ] Freigabe ohne Schreibrecht, falls vorhanden: Wird sie rot?
-[ ] Mit Dock anmelden: Starten die Apps genau einmal? Ohne Dock: Bleiben sie aus?
-[ ] Dock trennen: Erscheint die Frage im Vordergrund?
-[ ] Mit Countdown: Enden die Apps nach 30 Sekunden, und hält „Weiterlaufen lassen“ sie offen?
-[ ] Ist etwas unklar oder störend?
-
 Gut zu wissen
 - Für den Schreibtest legt Deskvalet auf der Freigabe kurz eine versteckte Datei
   (4 KB, „.deskvalet-schreibtest-…“) an und löscht sie wieder.
 - Das Passwort liegt nur in deinem Schlüsselbund.
 - Deskvalet verbindet sich nur mit den Servern, die du einträgst.
-
-Rückmeldung
-Bitte macOS-Version, Mac-Modell und die Meldung aus dem Menü schicken.
-Hilfreich ist auch das Protokoll: Einstellungen > Allgemein > „Im Finder zeigen“.
-Darin stehen Share-Namen und Serveradressen, aber keine Passwörter.
+- Das Protokoll liegt unter Einstellungen > Allgemein > „Im Finder zeigen“. Es enthält
+  Share-, Server- und App-Namen, aber keine Passwörter.
 
 Entfernen
 Shares in den Einstellungen löschen (das löscht auch die Passwörter),

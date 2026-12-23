@@ -7,7 +7,13 @@ import Workplace
 /// Sekunden für die Anzeige im Fenster.
 @MainActor @Observable
 final class CountdownDisplay {
-    var seconds = Int(Countdown.duration)
+    let total: Int
+    var seconds: Int
+
+    init(total: Int) {
+        self.total = total
+        seconds = total
+    }
 }
 
 @MainActor @Observable
@@ -163,7 +169,7 @@ final class WorkplaceModule: ButlerModule {
                 engine.answered(id)
                 continue
             }
-            let display = w.onDisconnect == .countdown ? CountdownDisplay() : nil
+            let display = w.onDisconnect == .countdown ? CountdownDisplay(total: w.countdownSeconds) : nil
             let window = WindowPresenter.make(QuitQuestion(place: w.name, apps: apps, countdown: display) { [weak self] quit in
                 if quit { self?.quitApps(id) }
                 self?.question?.window.close()
@@ -182,7 +188,7 @@ final class WorkplaceModule: ButlerModule {
     }
 
     private func startCountdown(_ id: UUID, _ display: CountdownDisplay) {
-        countdown = Countdown(now: .now)
+        countdown = Countdown(seconds: display.total, now: .now)
         ticking = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self, let countdown, question?.id == id else { return }

@@ -210,14 +210,27 @@ func detectsPlaceholderSerials(_ s: String, _ real: Bool) {
     let old = #"[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"Dock","enabled":true,"launchesOnConnect":false,"devices":[{"kind":"thunderbolt","key":"a1","name":"Dock","isUnique":true}],"apps":[{"bundleID":"mail","name":"Mail","path":"/x"}]}]"#
     let w = try #require(try JSONDecoder().decode([Workplace].self, from: Data(old.utf8)).first)
     #expect(w.devices == [dock] && w.apps.count == 1 && !w.launchesOnConnect)
-    #expect(w.onDisconnect == .ask)
+    #expect(w.onDisconnect == .ask && w.countdownSeconds == 10)
     var changed = w
     changed.onDisconnect = .countdown
+    changed.countdownSeconds = 30
     #expect(try JSONDecoder().decode(Workplace.self, from: JSONEncoder().encode(changed)) == changed)
 }
 
+@Test func unknownCountdownLengthFallsBack() throws {
+    var w = Workplace()
+    w.countdownSeconds = 0
+    #expect(try JSONDecoder().decode(Workplace.self, from: JSONEncoder().encode(w)).countdownSeconds == 10)
+}
+
+@Test func shortCountdownEnds() {
+    let c = Countdown(seconds: 10, now: t0)
+    #expect(!c.isOver(now: at(9)))
+    #expect(c.isOver(now: at(10)))
+}
+
 @Test func countdownEnds() {
-    let c = Countdown(now: t0)
+    let c = Countdown(seconds: 30, now: t0)
     #expect(c.remaining(now: t0) == 30)
     #expect(!c.isOver(now: at(29)))
     #expect(c.isOver(now: at(30)))
@@ -225,7 +238,7 @@ func detectsPlaceholderSerials(_ s: String, _ real: Bool) {
 }
 
 @Test func countdownWaitsDuringSleep() {
-    var c = Countdown(now: t0)
+    var c = Countdown(seconds: 30, now: t0)
     c.pause(now: at(5))
     c.pause(now: at(8)) // Bildschirm und System melden den Ruhezustand getrennt.
     #expect(!c.isOver(now: at(5000)))
@@ -234,7 +247,7 @@ func detectsPlaceholderSerials(_ s: String, _ real: Bool) {
     #expect(c.remaining(now: at(5000)) == 25)
     #expect(c.isOver(now: at(5025)))
 
-    var late = Countdown(now: t0)
+    var late = Countdown(seconds: 30, now: t0)
     late.pause(now: at(29))
     late.resume(now: at(100))
     #expect(late.remaining(now: at(100)) == 10)

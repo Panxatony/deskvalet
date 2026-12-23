@@ -96,6 +96,11 @@ struct WorkplaceEditor: View {
                         Text(tr("Apps nach Countdown beenden", "Quit apps after a countdown")).tag(DisconnectAction.countdown)
                         Text(tr("Apps weiterlaufen lassen", "Keep apps running")).tag(DisconnectAction.keep)
                     }
+                    if workplace.onDisconnect == .countdown {
+                        Picker(tr("Dauer des Countdowns", "Countdown length"), selection: $workplace.countdownSeconds) {
+                            ForEach(Countdown.choices, id: \.self) { Text(tr("\($0) Sekunden", "\($0) seconds")).tag($0) }
+                        }
+                    }
                 }
                 Section {
                     ForEach(workplace.apps) { app in appRow(app) }
@@ -256,7 +261,7 @@ struct QuitQuestion: View {
                 if apps.count > 8 { Text(tr("und \(apps.count - 8) weitere", "and \(apps.count - 8) more")).foregroundStyle(.secondary) }
             }
             if let countdown {
-                ProgressView(value: Double(countdown.seconds), total: Countdown.duration) {
+                ProgressView(value: Double(countdown.seconds), total: Double(countdown.total)) {
                     Text(countdown.seconds == 1 ? tr("Noch 1 Sekunde", "1 second left")
                         : tr("Noch \(countdown.seconds) Sekunden", "\(countdown.seconds) seconds left")).monospacedDigit()
                 }
