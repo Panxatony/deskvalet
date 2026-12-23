@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>de.vonhof-hunold.MrButler</string>
+	<key>CFBundleName</key><string>Mr Butler</string>
+	<key>CFBundleDisplayName</key><string>Mr Butler</string>
+	<key>CFBundleExecutable</key><string>MrButler</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.2.1</string>
+	<key>CFBundleVersion</key><string>5</string>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
+	<key>CFBundleIconName</key><string>AppIcon</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>LSMinimumSystemVersion</key><string>15.0</string>
+	<key>NSHumanReadableCopyright</key><string>© 2026 Lars Vonhof-Hunold</string>
+	<key>LSUIElement</key><true/>
+	<key>NSLocalNetworkUsageDescription</key><string>Mr Butler sucht SMB-Server in deinem lokalen Netzwerk und verbindet die eingerichteten Netzlaufwerke.</string>
+	<key>NSBonjourServices</key><array><string>_smb._tcp</string><string>_afpovertcp._tcp</string><string>_adisk._tcp</string><string>_qdiscover._tcp</string></array>
+	<key>NSNetworkVolumesUsageDescription</key><string>Mr Butler prüft mit einer kleinen Testdatei, ob die eingerichteten Netzlaufwerke beschreibbar sind.</string>
+</dict>
+</plist>

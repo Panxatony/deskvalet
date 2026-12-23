@@ -1,0 +1,52 @@
+Mr Butler 1.2 – Testversion
+
+Mr Butler verbindet nach der Anmeldung deine Netzlaufwerke (SMB) und prüft,
+ob sie wirklich beschreibbar sind. Der Status steht als Fliege in der Menüleiste.
+
+Voraussetzung: Mac mit Apple-Chip (M1 oder neuer), macOS 15 oder neuer
+und ein NAS oder Server mit SMB-Freigabe.
+
+Installieren
+1. „Mr Butler.dmg“ öffnen und Mr Butler auf „Programme“ ziehen.
+2. Mr Butler aus „Programme“ starten. Die Einstellungen öffnen sich.
+3. „Share hinzufügen …“: Server aus der Liste anklicken oder eintragen
+   (z. B. smb://nas.local), dazu Benutzername und Passwort. „Freigaben anzeigen“
+   klicken, Freigaben ankreuzen, dann „Sichern“.
+   Du kannst auch direkt smb://nas.local/Freigabename eintragen.
+4. Die Abfragen von macOS erlauben (lokales Netzwerk, Netzwerkvolumes, Mitteilungen).
+
+Server erscheint nicht in der Liste?
+Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk:
+Mr Butler muss dort eingeschaltet sein. Sonst die Adresse von Hand eintragen.
+
+Farben der Fliege
+  Grün      alles verbunden und beschreibbar
+  Gelb !    verbunden, aber mit Hinweis
+  Rot !     nicht verbunden oder nicht beschreibbar
+  Neutral   nichts eingerichtet oder erste Prüfung läuft
+
+Bitte testen
+[ ] Erscheint dein Server unter „Server im Netzwerk“?
+[ ] Zeigt „Freigaben anzeigen“ alle Freigaben, die du erwartest?
+[ ] Wird die Fliege nach dem Einrichten grün?
+[ ] Mac neu starten und anmelden: Wird sie von selbst wieder grün?
+[ ] NAS kurz vom Netz trennen: Wird sie nach „Jetzt verbinden und prüfen“ rot
+    und nach dem Verbinden wieder grün?
+[ ] Freigabe ohne Schreibrecht, falls vorhanden: Wird sie rot?
+[ ] Ist etwas unklar oder störend?
+
+Gut zu wissen
+- Für den Schreibtest legt Mr Butler auf der Freigabe kurz eine versteckte Datei
+  (4 KB, „.mrbutler-schreibtest-…“) an und löscht sie wieder.
+- Das Passwort liegt nur in deinem Schlüsselbund.
+- Mr Butler verbindet sich nur mit den Servern, die du einträgst.
+
+Rückmeldung
+Bitte macOS-Version, Mac-Modell und die Meldung aus dem Menü schicken.
+Hilfreich ist auch das Protokoll: Einstellungen > Allgemein > „Im Finder zeigen“.
+Darin stehen Share-Namen und Serveradressen, aber keine Passwörter.
+
+Entfernen
+Shares in den Einstellungen löschen (das löscht auch die Passwörter),
+unter „Allgemein“ den Start bei der Anmeldung ausschalten,
+Mr Butler beenden und aus „Programme“ löschen.

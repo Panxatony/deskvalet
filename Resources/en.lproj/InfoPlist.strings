@@ -1,0 +1,3 @@
+/* Texts in the macOS permission prompts */
+"NSLocalNetworkUsageDescription" = "Mr Butler looks for SMB servers on your local network and connects the network drives you set up.";
+"NSNetworkVolumesUsageDescription" = "Mr Butler uses a small test file to check that the network drives you set up are writable.";

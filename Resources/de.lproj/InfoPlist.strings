@@ -1,0 +1,3 @@
+/* Texte in den Berechtigungsabfragen von macOS */
+"NSLocalNetworkUsageDescription" = "Mr Butler sucht SMB-Server in deinem lokalen Netzwerk und verbindet die eingerichteten Netzlaufwerke.";
+"NSNetworkVolumesUsageDescription" = "Mr Butler prüft mit einer kleinen Testdatei, ob die eingerichteten Netzlaufwerke beschreibbar sind.";
