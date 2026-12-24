@@ -30,14 +30,15 @@ final class SMBModule: ButlerModule {
     private(set) var disconnecting: Set<UUID> = []
     @ObservationIgnored private var question: (display: LeaveDisplay, window: NSWindow)?
     @ObservationIgnored private let installID: String
+    /// Je Freigabe eines, unabhängig von Name, Benutzer und Netzregel des Eintrags.
+    @ObservationIgnored private var gates: [String: BlockingGate] = [:]
 
     private static let sharesKey = "smb.shares"
     private static let placesKey = "network.places"
 
     init() {
         let d = UserDefaults.standard
-        shares = d.data(forKey: Self.sharesKey)
-            .flatMap { try? JSONDecoder().decode([ShareRecord].self, from: $0) } ?? []
+        shares = StoredList.load(Self.sharesKey)
         places = d.data(forKey: Self.placesKey)
             .flatMap { try? JSONDecoder().decode(NetworkPlaces.self, from: $0) } ?? NetworkPlaces()
         if let existing = d.string(forKey: "installID") {
@@ -48,6 +49,14 @@ final class SMBModule: ButlerModule {
         }
     }
 
+    private func gate(for share: ShareRecord) -> BlockingGate {
+        guard case .success(let c) = share.config else { return BlockingGate() }
+        let key = "\(c.host):\(c.port ?? 445)/\(c.path)".lowercased()
+        let gate = gates[key] ?? BlockingGate()
+        gates[key] = gate
+        return gate
+    }
+
     var jobs: [any ButlerJob] {
         shares.filter(\.enabled).map { share in
             let account = share.id.uuidString
@@ -55,7 +64,7 @@ final class SMBModule: ButlerModule {
             // Geänderte Netze starten nur die Shares neu, die davon abhängen.
             let revision = share.revision.uuidString + (share.rule == .anywhere ? "" : "-\(places.revision)")
             return SMBMountJob(id: "smb.\(account)", revision: revision, title: LocalizedText { share.title },
-                               config: share.config, installID: "\(installID)-\(account.prefix(8))", condition: check.require) {
+                               config: share.config, installID: "\(installID)-\(account.prefix(8))", gate: gate(for: share), condition: check.require) {
                 guard let p = try Keychain.password(account) else { throw SMBError.missingPassword }
                 return p
             }
@@ -153,8 +162,8 @@ final class SMBModule: ButlerModule {
 
     /// Eingerichtete VPNs; ausgewählte bleiben sichtbar, auch wenn der Dienst gerade fehlt.
     var selectableVPNs: [VPNChoice] {
-        var seen: Set<String> = []
-        return (network.vpns.map { VPNChoice(id: $0.id, name: $0.name) } + places.vpns).filter { seen.insert($0.id).inserted }
+        var seen: Set<VPNChoice> = []
+        return (network.vpns.map(\.choice) + places.vpns).filter { seen.insert($0).inserted }
     }
 
     func refreshNetwork() { network = NetworkScanner.scan() }
@@ -177,7 +186,7 @@ final class SMBModule: ButlerModule {
     }
 
     func setVPN(_ vpn: VPNChoice, _ on: Bool) {
-        places.vpns.removeAll { $0.id == vpn.id }
+        places.vpns.removeAll { $0 == vpn }
         if on { places.vpns.append(vpn) }
         placesChanged()
     }

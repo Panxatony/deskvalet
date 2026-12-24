@@ -9,6 +9,12 @@ public protocol ButlerJob: Sendable {
     var revision: String { get }
     var title: String { get }
     func run() async throws -> JobReport
+    /// Die Aufgabe wird nicht mehr gebraucht, auch wenn sie gerade noch läuft.
+    func cancel()
+}
+
+extension ButlerJob {
+    public func cancel() {}
 }
 
 public struct JobReport: Equatable, Sendable {

@@ -14,8 +14,8 @@ private var places: NetworkPlaces {
     return p
 }
 
-private func vpn(_ id: String = "vpn.app", connected: Bool = true, _ addresses: Set<String> = ["10.0.0.2"]) -> VPNService {
-    VPNService(id: id, name: id, isConnected: connected, addresses: addresses)
+private func vpn(_ id: String = "vpn.app", name: String = "Firma", connected: Bool = true, _ addresses: Set<String> = ["10.0.0.2"]) -> VPNService {
+    VPNService(id: id, name: name, isConnected: connected, addresses: addresses)
 }
 
 private func access(_ rule: ConnectRule, _ state: NetworkState, via: Set<String> = ["192.168.1.50"]) -> Access {
@@ -49,6 +49,8 @@ private func access(_ rule: ConnectRule, _ state: NetworkState, via: Set<String>
     #expect(access(.homeOrVPN, NetworkState(vpns: [vpn(connected: false)]), via: ["10.0.0.2"]) == .denied)
     #expect(access(.homeOrVPN, NetworkState(vpns: [vpn("anderes")]), via: ["10.0.0.2"]) == .denied)
     #expect(access(.homeOrVPN, NetworkState(vpns: [vpn("vpn.app", [])]), via: []) == .denied)
+    // Anderer Tunnel derselben App.
+    #expect(access(.homeOrVPN, NetworkState(vpns: [vpn(name: "Kunde")]), via: ["10.0.0.2"]) == .denied)
 }
 
 @Test func signatureNeedsHardwareAddress() {
@@ -59,6 +61,7 @@ private func access(_ rule: ConnectRule, _ state: NetworkState, via: Set<String>
 
 @Test func routeToThisMac() {
     #expect(Route.localAddresses(to: "127.0.0.1", port: nil) == ["127.0.0.1"])
+    #expect(Route.localAddresses(to: "[::1]", port: nil) == ["::1"])
     #expect(Route.localAddresses(to: "gibt-es-nicht.invalid", port: nil).isEmpty)
     #expect(!Route.answers("127.0.0.1", port: 1, timeout: 1))
 }

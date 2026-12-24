@@ -2,8 +2,10 @@ import ButlerKit
 import Foundation
 import Security
 
-struct KeychainError: LocalizedError {
+struct KeychainError: JobFailure, LocalizedError {
     let status: OSStatus
+    /// Hat der Nutzer den Zugriff abgelehnt, soll macOS nicht gleich wieder danach fragen.
+    var needsUserAction: Bool { status == errSecUserCanceled || status == errSecAuthFailed }
     var errorDescription: String? {
         tr("Schlüsselbund", "Keychain") + ": \(SecCopyErrorMessageString(status, nil) as String? ?? "\(status)")"
     }

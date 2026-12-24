@@ -16,8 +16,11 @@ public enum WriteProbe {
         // Fester Name pro Installation: Ein Rest nach einem Absturz wird beim nächsten Mal ersetzt.
         let name = ".deskvalet-schreibtest-\(id)"
         let data = (0..<4096).map { _ in UInt8.random(in: .min ... .max) }
+        let fd = openat(dir, name, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        // Nichts angelegt, also auch nichts zu löschen.
+        guard fd >= 0 else { throw SMBError.writeTest(step: .create, code: errno) }
         do {
-            try write(data, dir: dir, name: name)
+            try write(data, to: fd)
             guard try read(dir: dir, name: name, limit: data.count + 1) == data else {
                 throw SMBError.contentMismatch
             }
@@ -28,9 +31,8 @@ public enum WriteProbe {
         guard unlinkat(dir, name, 0) == 0 else { throw SMBError.writeTest(step: .delete, code: errno) }
     }
 
-    private static func write(_ data: [UInt8], dir: Int32, name: String) throws {
-        let fd = openat(dir, name, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0o600)
-        guard fd >= 0 else { throw SMBError.writeTest(step: .create, code: errno) }
+    /// Schließt `fd` in jedem Fall.
+    private static func write(_ data: [UInt8], to fd: Int32) throws {
         var isOpen = true
         defer { if isOpen { close(fd) } }
         var offset = 0

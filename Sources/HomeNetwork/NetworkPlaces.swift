@@ -18,8 +18,10 @@ public struct HomeWiFi: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// Ausgewähltes VPN. Kennung und Name müssen passen: Eine VPN-App kann mehrere Tunnel anbieten,
+/// zum Beispiel für zu Hause und für die Firma, und alle tragen dieselbe Kennung.
 public struct VPNChoice: Codable, Hashable, Identifiable, Sendable {
-    /// Kennung der VPN-App, sonst des Dienstes. Der Name eines Dienstes kann sich ändern.
+    /// Kennung der VPN-App, sonst des Dienstes.
     public let id: String
     public let name: String
 
@@ -37,7 +39,7 @@ public struct NetworkPlaces: Codable, Equatable, Sendable {
     public init() {}
 
     /// Ändert sich, wenn sich die Auswahl ändert, aber nicht beim Umbenennen.
-    public var revision: String { (homes.map(\.id).sorted() + vpns.map(\.id).sorted()).joined(separator: "|") }
+    public var revision: String { (homes.map(\.id).sorted() + vpns.map { "\($0.id)/\($0.name)" }.sorted()).joined(separator: "|") }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -46,12 +48,14 @@ public struct NetworkPlaces: Codable, Equatable, Sendable {
     }
 }
 
-public struct VPNService: Equatable, Identifiable, Sendable {
+public struct VPNService: Equatable, Sendable {
     public let id: String
     public let name: String
     public let isConnected: Bool
     /// Eigene Adressen im Tunnel.
     public let addresses: Set<String>
+
+    public var choice: VPNChoice { VPNChoice(id: id, name: name) }
 
     public init(id: String, name: String, isConnected: Bool, addresses: Set<String>) {
         self.id = id
@@ -85,8 +89,8 @@ extension ConnectRule {
         if self == .anywhere { return .unrestricted }
         if let wifi = state.wifi, places.homes.contains(where: { $0.signature == wifi }) { return .home }
         guard self == .homeOrVPN else { return .denied }
-        let chosen = Set(places.vpns.map(\.id))
-        let tunnel = state.vpns.filter { $0.isConnected && chosen.contains($0.id) }.reduce(into: Set<String>()) { $0.formUnion($1.addresses) }
+        let chosen = Set(places.vpns)
+        let tunnel = state.vpns.filter { $0.isConnected && chosen.contains($0.choice) }.reduce(into: Set<String>()) { $0.formUnion($1.addresses) }
         guard !tunnel.isEmpty else { return .denied }
         // Jeder Weg zum Server muss durch den Tunnel führen, sonst ginge das Passwort womöglich ins fremde Netz.
         let used = localAddresses()

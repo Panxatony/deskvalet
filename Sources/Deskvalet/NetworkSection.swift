@@ -44,8 +44,8 @@ struct NetworkSection: View {
         }
         if share.rule == .homeOrVPN {
             Section {
-                ForEach(module.selectableVPNs) { vpn in
-                    Toggle(isOn: .init(get: { module.places.vpns.contains { $0.id == vpn.id } }, set: { module.setVPN(vpn, $0) })) {
+                ForEach(module.selectableVPNs, id: \.self) { vpn in
+                    Toggle(isOn: .init(get: { module.places.vpns.contains(vpn) }, set: { module.setVPN(vpn, $0) })) {
                         Text(vpn.name)
                     }
                     .toggleStyle(.checkbox)

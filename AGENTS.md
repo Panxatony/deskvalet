@@ -43,6 +43,7 @@ A new feature is a `ButlerModule`, registered in `Butler.init`. Recurring checks
 - Never force-quit apps and never unmount shares by force.
 - Never delete a user's file. The write probe removes only the file it created itself.
 - Stored settings must stay readable: new fields in saved types need a default when decoding, plus a test.
+  Load lists with `StoredList`, so one unreadable entry does not discard the others.
 - The app was called "Mr Butler" up to 1.2.1. The bundle identifier `de.vonhof-hunold.MrButler` and the keychain service
   `Mr Butler SMB` keep the old name on purpose: changing them loses settings, passwords and macOS permissions.
 - Bonjour types in `FoundServer.types` must match `NSBonjourServices` in `Resources/Info.plist`. A test checks this.
@@ -57,6 +58,8 @@ A new feature is a `ButlerModule`, registered in `Butler.init`. Recurring checks
 - `smbutil` does not ask for a password if the account already has a session with that server, so such a run does not test the login.
 - macOS hides the ARP table and the Wi-Fi name from apps. The `NetworkSignature` in the dynamic store is readable without permission.
 - Ejecting an SMB share whose server is gone succeeds, but takes about a minute. Do not treat the wait as a failure.
+- One VPN app can offer several tunnels with the same identifier. A `VPNChoice` matches by identifier and name.
+- `NetFSMountURLCancel` reports success but macOS keeps connecting in the background. Let the attempt finish and clean up afterwards.
 - A VPN app can report "connected" before any data flows. Check that the server answers before using the password.
 - Thunderbolt docks are identified by `UID`. Vendor and device IDs can be identical for different brands.
 - USB `locationID` changes with the port and must not be part of a device's identity.

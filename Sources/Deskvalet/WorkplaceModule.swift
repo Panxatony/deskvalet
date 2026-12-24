@@ -43,8 +43,7 @@ final class WorkplaceModule: ButlerModule {
     private static let sessionKey = "workplace.lastSession"
 
     init() {
-        workplaces = UserDefaults.standard.data(forKey: Self.key)
-            .flatMap { try? JSONDecoder().decode([Workplace].self, from: $0) } ?? []
+        workplaces = StoredList.load(Self.key)
     }
 
     // MARK: Ablauf
@@ -70,6 +69,11 @@ final class WorkplaceModule: ButlerModule {
         }
         center.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.closeQuestionIfDone() }
+        }
+        // Von Hand geöffnet: Der Hinweis hat sich erledigt.
+        center.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            guard let id = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier else { return }
+            MainActor.assumeIsolated { self?.clearProblem(id) }
         }
         apply(engine.begin(workplaces, present: monitor.present, isLogin: isLogin, now: .now))
     }
@@ -119,7 +123,11 @@ final class WorkplaceModule: ButlerModule {
 
     func launchApps(_ id: UUID) {
         guard let w = workplaces.first(where: { $0.id == id }) else { return }
-        for app in w.apps where !Self.isRunning(app) {
+        for app in w.apps {
+            if Self.isRunning(app) {
+                problems[app.bundleID] = nil
+                continue
+            }
             guard let url = Self.location(of: app) else {
                 problems[app.bundleID] = LocalizedText { tr("\(app.name) wurde nicht gefunden.", "\(app.name) was not found.") }
                 ButlerLog.write(tr("\(w.name) – \(app.name) nicht gefunden", "\(w.name) – \(app.name) not found"))
@@ -141,6 +149,10 @@ final class WorkplaceModule: ButlerModule {
                 }
             }
         }
+    }
+
+    private func clearProblem(_ bundleID: String) {
+        if problems[bundleID] != nil { problems[bundleID] = nil }
     }
 
     static func location(of app: WorkplaceApp) -> URL? {

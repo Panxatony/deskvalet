@@ -58,6 +58,7 @@ public final class JobRunner: Identifiable {
     public func stop() {
         stopped = true
         timer?.cancel()
+        job.cancel()
     }
 
     private func execute() async {

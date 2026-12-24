@@ -17,7 +17,7 @@ public enum Route {
                     getsockname(s, $0, &length) == 0 ? getnameinfo($0, length, &name, socklen_t(name.count), nil, 0, NI_NUMERICHOST) : -1
                 }
             }
-            if rc == 0 { result.insert(String(cString: name)) }
+            if rc == 0 { result.insert(String(decoding: name.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)) }
         }
         return result
     }
@@ -49,6 +49,8 @@ public enum Route {
     }
 
     private static func resolve(_ host: String, _ port: Int?) -> [Target] {
+        // In Adressen stehen IPv6-Adressen in eckigen Klammern, getaddrinfo kennt sie nur ohne.
+        let host = host.hasPrefix("[") && host.hasSuffix("]") ? String(host.dropFirst().dropLast()) : host
         var hints = addrinfo()
         hints.ai_socktype = SOCK_STREAM
         var list: UnsafeMutablePointer<addrinfo>?
