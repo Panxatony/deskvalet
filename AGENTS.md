@@ -17,7 +17,7 @@ selected apps only when a known dock or display is connected. See [README.md](RE
 
 ## Layout
 
-- `Sources/ButlerKit`: scheduling, retries, status and localization. Knows nothing about SMB or docks.
+- `Sources/ButlerKit`: scheduling, retries, status, localization and the update check. Knows nothing about SMB or docks.
 - `Sources/HomeNetwork`: home Wi-Fi and VPN detection, and the rule that decides whether a share may connect.
   `ConnectRule.access` and `AwayTracker` are pure and testable without a network.
 - `Sources/SMBMount`: mounting, write probe, share listing, server discovery.
@@ -31,13 +31,15 @@ A new feature is a `ButlerModule`, registered in `Butler.init`. Recurring checks
 ## Rules
 
 - **Never launch the app or control the user's Mac without asking.** Starting the binary without a known
-  option opens a second menu bar icon. Safe options: `--check`, `--servers`, `--shares`, `--devices`, `--network`.
+  option opens a second menu bar icon. Safe options: `--check`, `--servers`, `--shares`, `--devices`, `--network`, `--update`.
   Only run them after a successful build: an older binary ignores unknown options and starts the app.
   `--check` really mounts the configured shares.
 - Every user-visible text goes through `tr("Deutsch", "English")`. A test catches German text outside `tr`.
 - Never log passwords or pass them as process arguments. `PasswordPrompt` types them into a pseudo-terminal.
 - `JobOnHold` means a precondition is missing. It is not a fault: no red bell, no notification. The network rule is checked
   before the keychain and the server are touched.
+- The update check only shows a notice. It uses nothing from the answer except the version number, stays silent on errors
+  and never changes the bell.
 - Never force-quit apps and never unmount shares by force.
 - Never delete a user's file. The write probe removes only the file it created itself.
 - Stored settings must stay readable: new fields in saved types need a default when decoding, plus a test.

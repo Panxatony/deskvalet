@@ -30,6 +30,10 @@ enum Main {
             await SMBModule().printNetwork()
             exit(0)
         }
+        // Neueste Version auf GitHub: Deskvalet --update
+        if CommandLine.arguments.contains("--update") {
+            exit(await AppInfo.printUpdate() ? 0 : 1)
+        }
         // Angeschlossene Docks, Displays und USB-Geräte: Deskvalet --devices
         if CommandLine.arguments.contains("--devices") {
             for f in DeviceScanner.scan() {
@@ -46,7 +50,7 @@ struct DeskvaletApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            ButlerMenu(butler: delegate.butler, openSettings: delegate.showSettings)
+            ButlerMenu(butler: delegate.butler, updates: .shared, openSettings: delegate.showSettings)
         } label: {
             Image(nsImage: MenuIcon.image(for: delegate.butler.overall))
                 .accessibilityLabel("Deskvalet: \(delegate.butler.overall.text)")
@@ -61,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         butler.start()
+        UpdateChecker.shared.start()
         if !butler.modules.contains(where: \.isConfigured) { showSettings() }
     }
 

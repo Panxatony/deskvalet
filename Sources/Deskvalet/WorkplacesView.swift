@@ -86,7 +86,7 @@ struct WorkplaceEditor: View {
                 } header: {
                     Text(tr("Erkennen an", "Recognize by"))
                 } footer: {
-                    Text(tr("Es genügt, wenn eines der ausgewählten Geräte verbunden ist.", "One of the selected devices being connected is enough."))
+                    Text(tr("Es genügt, wenn eines der ausgewählten Geräte verbunden ist.", "One of the selected devices being connected is enough.")).hint()
                 }
                 Section {
                     Toggle(tr("Apps auch starten, wenn das Gerät später angeschlossen wird", "Also open the apps when the device is connected later"),
@@ -111,6 +111,7 @@ struct WorkplaceEditor: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(tr("Entferne diese Apps aus den Anmeldeobjekten von macOS und schalte in den Apps selbst „Beim Anmelden starten“ aus. Sonst starten sie weiterhin immer.",
                                 "Remove these apps from the macOS login items and turn off “Open at login” in the apps themselves. Otherwise they will still always open."))
+                            .hint()
                         Button(tr("Anmeldeobjekte öffnen", "Open Login Items")) { SMAppService.openSystemSettingsLoginItems() }
                     }
                     .fixedSize(horizontal: false, vertical: true)

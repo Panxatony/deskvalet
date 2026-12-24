@@ -1,4 +1,4 @@
-Deskvalet 1.4
+Deskvalet 1.5
 
 Deskvalet verbindet nach der Anmeldung deine Netzlaufwerke (SMB) und prüft,
 ob sie wirklich beschreibbar sind. Auf Wunsch startet er Apps nur am Arbeitsplatz,
@@ -45,6 +45,11 @@ Wird das Gerät getrennt, fragt Deskvalet nach etwa 10 Sekunden, ob er die Apps 
 Unter „Beim Trennen“ lässt sich stattdessen ein Countdown von 10 oder 30 Sekunden einstellen.
 Schließt du es später wieder an, startet er sie erneut (pro Arbeitsplatz abschaltbar).
 
+Updates
+Deskvalet sucht einmal am Tag nach einer neuen Version und zeigt sie dann im Menü an. Ein Klick
+öffnet die Download-Seite. Vor dem Ersetzen in „Programme“ Deskvalet beenden, die Einstellungen
+bleiben erhalten. Abschalten: Einstellungen > Allgemein > „Täglich nach Updates suchen“.
+
 Farben der Glocke
   Grün      alles verbunden und beschreibbar
   Gelb !    Hinweis, zum Beispiel wurde eine App nicht gefunden
@@ -55,7 +60,8 @@ Gut zu wissen
 - Für den Schreibtest legt Deskvalet auf der Freigabe kurz eine versteckte Datei
   (4 KB, „.deskvalet-schreibtest-…“) an und löscht sie wieder.
 - Das Passwort liegt nur in deinem Schlüsselbund.
-- Deskvalet verbindet sich nur mit den Servern, die du einträgst.
+- Deskvalet verbindet sich nur mit den Servern, die du einträgst, und für die Suche nach
+  Updates mit GitHub.
 - Das Protokoll liegt unter Einstellungen > Allgemein > „Im Finder zeigen“. Es enthält
   Share-, Server- und App-Namen, aber keine Passwörter.
 

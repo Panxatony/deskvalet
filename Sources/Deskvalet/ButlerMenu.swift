@@ -17,6 +17,7 @@ extension JobRunner {
 
 struct ButlerMenu: View {
     let butler: Butler
+    let updates: UpdateChecker
     let openSettings: () -> Void
 
     var body: some View {
@@ -36,6 +37,12 @@ struct ButlerMenu: View {
         }
         ForEach(butler.modules, id: \.id) { $0.menu() }
         Divider()
+        // Nur hier und in den Einstellungen: Ein Update ist kein Grund für eine gelbe Glocke.
+        if let version = updates.available {
+            Button(tr("Version \(version) verfügbar …", "Version \(version) available …"), systemImage: "arrow.down.circle") {
+                NSWorkspace.shared.open(ReleaseFeed.page)
+            }
+        }
         Button(tr("Einstellungen …", "Settings …"), action: openSettings).keyboardShortcut(",")
         Divider()
         Button(tr("Deskvalet beenden", "Quit Deskvalet")) { NSApp.terminate(nil) }.keyboardShortcut("q")

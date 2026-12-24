@@ -1,4 +1,4 @@
-Deskvalet 1.4
+Deskvalet 1.5
 
 Deskvalet connects your network drives (SMB) after login and checks that they
 are really writable. If you like, it opens apps only at your workplace, recognized
@@ -44,6 +44,11 @@ When you disconnect the device, Deskvalet asks after about 10 seconds whether to
 Under “When disconnected” you can choose a countdown of 10 or 30 seconds instead.
 When you connect it again, the apps open again (can be turned off per workplace).
 
+Updates
+Deskvalet checks for a new version once a day and shows it in the menu. Click it to open the
+download page. Quit Deskvalet before you replace it in Applications, your settings are kept.
+To turn this off: Settings > General > “Check for updates daily”.
+
 Bell colors
   Green      everything connected and writable
   Yellow !   notice, for example an app was not found
@@ -54,7 +59,7 @@ Good to know
 - For the write test, Deskvalet briefly creates a hidden 4 KB file on the share
   (“.deskvalet-schreibtest-…”) and deletes it again.
 - Your password is stored only in your keychain.
-- Deskvalet connects only to the servers you enter.
+- Deskvalet connects only to the servers you enter, and to GitHub to check for updates.
 - The log is under Settings > General > “Show in Finder”. It contains share,
   server and app names, but no passwords.
 

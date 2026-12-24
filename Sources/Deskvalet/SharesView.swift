@@ -96,9 +96,9 @@ struct ShareEditor: View {
                     }
                 } footer: {
                     if let error {
-                        Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                        Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).hint()
                     } else if server != nil, found == nil {
-                        Text(tr("Ohne Freigabenamen zeigt Deskvalet die Freigaben des Servers zur Auswahl.", "Without a share name, Deskvalet lists the server’s shares for you to choose from."))
+                        Text(tr("Ohne Freigabenamen zeigt Deskvalet die Freigaben des Servers zur Auswahl.", "Without a share name, Deskvalet lists the server’s shares for you to choose from.")).hint()
                     }
                 }
                 if showsServers { serverSection } else { NetworkSection(module: module, share: $share) }

@@ -16,6 +16,18 @@ enum LoginItem {
     }
 }
 
+extension View {
+    /// Hinweis unter einem Abschnitt. Ausdrücklich festgelegt, weil macOS ihn sonst je nach Version
+    /// rechtsbündig und in voller Größe zeigt.
+    func hint() -> some View {
+        font(.callout)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 struct SettingsView: View {
     let butler: Butler
 
@@ -30,11 +42,30 @@ struct SettingsView: View {
     }
 }
 
+extension UpdateChecker {
+    static let shared = UpdateChecker(current: AppInfo.number)
+}
+
 /// Angaben aus der Info.plist.
 enum AppInfo {
     /// Zum Beispiel „Version 1.0 (1)“.
     static var version: String { "Version \(value("CFBundleShortVersionString")) (\(value("CFBundleVersion")))" }
     static var copyright: String { value("NSHumanReadableCopyright") }
+
+    static var number: AppVersion? { AppVersion(value("CFBundleShortVersionString")) }
+
+    /// Diagnose im Terminal. Merkt sich nichts.
+    static func printUpdate() async -> Bool {
+        do {
+            let latest = try await ReleaseFeed.latest()
+            let newer = number.map { latest > $0 } ?? false
+            print("\(version), GitHub: \(latest) → " + (newer ? tr("Update verfügbar", "update available") : tr("aktuell", "up to date")))
+            return true
+        } catch {
+            print(tr("Suche fehlgeschlagen: \(error.localizedDescription)", "Check failed: \(error.localizedDescription)"))
+            return false
+        }
+    }
 
     private static func value(_ key: String) -> String { Bundle.main.infoDictionary?[key] as? String ?? "?" }
 }
@@ -69,16 +100,17 @@ struct GeneralView: View {
                     .disabled(!LoginItem.isInstalled && status != .enabled)
             } footer: {
                 if !LoginItem.isInstalled {
-                    Text(tr("Bewege Deskvalet zuerst in den Ordner „Programme“.", "Move Deskvalet to the Applications folder first."))
+                    Text(tr("Bewege Deskvalet zuerst in den Ordner „Programme“.", "Move Deskvalet to the Applications folder first.")).hint()
                 } else if status == .requiresApproval {
                     HStack {
-                        Text(tr("macOS wartet auf deine Freigabe.", "macOS is waiting for your approval."))
+                        Text(tr("macOS wartet auf deine Freigabe.", "macOS is waiting for your approval.")).hint()
                         Button(tr("Anmeldeobjekte öffnen", "Open Login Items")) { SMAppService.openSystemSettingsLoginItems() }
                     }
                 } else if let error {
-                    Text(error).foregroundStyle(.red)
+                    Text(error).foregroundStyle(.red).hint()
                 }
             }
+            UpdateSection(updates: .shared)
             Section {
                 @Bindable var localization = Localization.shared
                 Picker(tr("Sprache", "Language"), selection: $localization.choice) {
@@ -91,6 +123,7 @@ struct GeneralView: View {
             } footer: {
                 Text(tr("Dialoge von macOS folgen erst nach einem Neustart von Deskvalet.",
                         "macOS dialogs follow after you restart Deskvalet."))
+                    .hint()
             }
             Section {
                 LabeledContent(tr("Protokoll", "Log")) {
@@ -109,5 +142,37 @@ struct GeneralView: View {
         error = nil
         do { try LoginItem.set(on) } catch { self.error = error.localizedDescription }
         status = LoginItem.status
+    }
+}
+
+struct UpdateSection: View {
+    @Bindable var updates: UpdateChecker
+
+    var body: some View {
+        Section {
+            Toggle(tr("Täglich nach Updates suchen", "Check for updates daily"), isOn: $updates.automatic)
+            LabeledContent(text) {
+                if updates.available != nil {
+                    Button(tr("Release-Seite öffnen", "Open Release Page")) { NSWorkspace.shared.open(ReleaseFeed.page) }
+                } else {
+                    Button(tr("Jetzt suchen", "Check Now")) { Task { await updates.check() } }
+                        .disabled(updates.status == .checking)
+                }
+            }
+        } footer: {
+            Text(tr("Deskvalet fragt dafür bei GitHub nach. Installiert wird nichts von selbst.",
+                    "Deskvalet asks GitHub for this. Nothing is installed automatically."))
+                .hint()
+        }
+    }
+
+    private var text: String {
+        if let version = updates.available { return tr("Version \(version) ist verfügbar", "Version \(version) is available") }
+        return switch updates.status {
+        case .idle: tr("Updates", "Updates")
+        case .checking: tr("Suche läuft …", "Checking …")
+        case .upToDate: tr("Deskvalet ist aktuell", "Deskvalet is up to date")
+        case .failed: tr("Suche fehlgeschlagen", "Check failed")
+        }
     }
 }

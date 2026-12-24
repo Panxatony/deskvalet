@@ -8,7 +8,10 @@ repository, not in a public issue. This is a spare-time project, so there is no 
 ## What Deskvalet does with sensitive data
 
 - SMB passwords are stored only in the macOS keychain. They are never logged.
-- Deskvalet connects only to the servers you configure. It has no telemetry and no update check.
+- Deskvalet connects only to the servers you configure and, for the update check, to `api.github.com`. It has no telemetry.
+- The update check runs once a day and can be turned off under **General**. It sends no identifier and no version number,
+  but GitHub sees your IP address. Deskvalet reads only the version number from the answer, always opens the same
+  built-in release page and never downloads or installs anything itself.
 - The log at `~/Library/Logs/Deskvalet.log` contains share names, server addresses, workplace names and app names.
   Check it before you share it.
 

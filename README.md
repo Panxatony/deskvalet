@@ -29,6 +29,9 @@ really writable, and opens your desk apps only when you are at your desk.</p>
 
 ![Workplace apps with an office dock](docs/images/workplace-apps.png)
 
+Once a day Deskvalet checks GitHub for a new version and shows it in the menu. It never installs anything by itself, and
+you can turn the check off under **General**.
+
 The bell in the menu bar shows the state at a glance:
 
 | Bell | Meaning |
@@ -61,7 +64,8 @@ for example `smb://nas.local/Data`.
 
 ## Privacy
 
-Passwords are stored only in your keychain. Deskvalet talks only to the servers you configure and has no telemetry.
+Passwords are stored only in your keychain. Deskvalet talks only to the servers you configure and, for the daily
+update check, to GitHub. It has no telemetry.
 More in [SECURITY.md](SECURITY.md).
 
 ## Build it yourself

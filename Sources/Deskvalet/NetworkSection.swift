@@ -39,6 +39,7 @@ struct NetworkSection: View {
             } footer: {
                 Text(tr("Gilt für alle Shares. Eine reine Kabelverbindung zählt nicht als Heim-WLAN.",
                         "Applies to all shares. A cable connection alone does not count as home Wi-Fi."))
+                    .hint()
             }
         }
         if share.rule == .homeOrVPN {
@@ -59,6 +60,7 @@ struct NetworkSection: View {
                     Label(tr("Namen mit „.local“ funktionieren über VPN meist nicht. Trage besser die IP-Adresse des Servers ein.",
                              "Names ending in “.local” usually do not work over VPN. Use the server’s IP address instead."),
                           systemImage: "exclamationmark.triangle")
+                        .hint()
                 }
             }
         }
