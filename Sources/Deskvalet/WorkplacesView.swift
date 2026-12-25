@@ -31,7 +31,7 @@ struct WorkplacesView: View {
             } footer: {
                 HStack {
                     Spacer()
-                    Button(tr("Arbeitsplatz hinzufügen …", "Add Workplace …")) { editing = Workplace() }
+                    Button(tr("Arbeitsplatz hinzufügen …", "Add Workplace…")) { editing = Workplace() }
                 }
             }
         }
@@ -56,11 +56,10 @@ struct WorkplacesView: View {
                 ForEach(module.problems(of: w), id: \.self) { Label($0, systemImage: "exclamationmark.triangle").font(.callout) }
             }
             Spacer()
-            Toggle(tr("Aktiv", "Active"), isOn: .init(get: { w.enabled }, set: { module.setEnabled($0, id: w.id) })).labelsHidden()
-            Button(tr("Bearbeiten", "Edit"), systemImage: "pencil") { editing = w }.labelStyle(.iconOnly)
-            Button(tr("Entfernen", "Remove"), systemImage: "trash") { removing = w }.labelStyle(.iconOnly)
+            Toggle(tr("„\(w.name)“ aktiv", "“\(w.name)” active"), isOn: .init(get: { w.enabled }, set: { module.setEnabled($0, id: w.id) })).labelsHidden()
+            IconButton.edit(w.name) { editing = w }
+            IconButton.remove(w.name) { removing = w }
         }
-        .buttonStyle(.borderless)
     }
 }
 
@@ -112,7 +111,7 @@ struct WorkplaceEditor: View {
                         Text(tr("Entferne diese Apps aus den Anmeldeobjekten von macOS und schalte in den Apps selbst „Beim Anmelden starten“ aus. Sonst starten sie weiterhin immer.",
                                 "Remove these apps from the macOS login items and turn off “Open at login” in the apps themselves. Otherwise they will still always open."))
                             .hint()
-                        Button(tr("Anmeldeobjekte öffnen", "Open Login Items")) { SMAppService.openSystemSettingsLoginItems() }
+                        Button(tr("Anmeldeobjekte öffnen …", "Open Login Items…")) { SMAppService.openSystemSettingsLoginItems() }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -181,9 +180,7 @@ struct WorkplaceEditor: View {
         HStack {
             AppLabel(app: app)
             Spacer()
-            Button(tr("Entfernen", "Remove"), systemImage: "minus.circle") { workplace.apps.removeAll { $0.id == app.id } }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
+            IconButton.remove(app.name, symbol: "minus.circle") { workplace.apps.removeAll { $0.id == app.id } }
         }
     }
 
@@ -193,7 +190,7 @@ struct WorkplaceEditor: View {
                 ForEach(running) { app in Button(app.name) { add(app) } }
             }
             Divider()
-            Button(tr("Andere App …", "Other App …"), action: choose)
+            Button(tr("Andere App …", "Other App…"), action: choose)
         }
         .fixedSize()
     }

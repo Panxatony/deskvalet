@@ -76,7 +76,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func showSettings() {
-        let w = window ?? WindowPresenter.make(SettingsView(butler: butler))
+        let w = window ?? WindowPresenter.make(SettingsView(butler: butler) { [weak self] title in
+            // Der erste Aufruf kommt womöglich, bevor `window` gesetzt ist.
+            DispatchQueue.main.async { self?.window?.title = title }
+        })
         window = w
         WindowPresenter.shared.present(w)
     }

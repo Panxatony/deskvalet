@@ -30,15 +30,30 @@ extension View {
 
 struct SettingsView: View {
     let butler: Butler
+    /// Meldet den Namen des sichtbaren Bereichs für den Fenstertitel.
+    let onTitle: (String) -> Void
+    @AppStorage("settings.pane") private var stored = ""
+
+    private static let general = "general"
+    private var generalTitle: String { tr("Allgemein", "General") }
+
+    /// Ein unbekannter gespeicherter Bereich führt zum ersten.
+    private var pane: String {
+        let known = butler.modules.map(\.id) + [Self.general]
+        return known.contains(stored) ? stored : known[0]
+    }
+
+    private var title: String { butler.modules.first { $0.id == pane }?.title ?? generalTitle }
 
     var body: some View {
-        TabView {
+        TabView(selection: .init(get: { pane }, set: { stored = $0 })) {
             ForEach(butler.modules, id: \.id) { m in
-                Tab(m.title, systemImage: m.symbol) { m.settingsView(butler: butler) }
+                Tab(m.title, systemImage: m.symbol, value: m.id) { m.settingsView(butler: butler) }
             }
-            Tab(tr("Allgemein", "General"), systemImage: "gearshape") { GeneralView() }
+            Tab(generalTitle, systemImage: "gearshape", value: Self.general) { GeneralView() }
         }
         .frame(width: 560, height: 460)
+        .onChange(of: title, initial: true) { onTitle(title) }
     }
 }
 
@@ -104,7 +119,7 @@ struct GeneralView: View {
                 } else if status == .requiresApproval {
                     HStack {
                         Text(tr("macOS wartet auf deine Freigabe.", "macOS is waiting for your approval.")).hint()
-                        Button(tr("Anmeldeobjekte öffnen", "Open Login Items")) { SMAppService.openSystemSettingsLoginItems() }
+                        Button(tr("Anmeldeobjekte öffnen …", "Open Login Items…")) { SMAppService.openSystemSettingsLoginItems() }
                     }
                 } else if let error {
                     Text(error).foregroundStyle(.red).hint()
@@ -153,7 +168,7 @@ struct UpdateSection: View {
             Toggle(tr("Täglich nach Updates suchen", "Check for updates daily"), isOn: $updates.automatic)
             LabeledContent(text) {
                 if updates.available != nil {
-                    Button(tr("Release-Seite öffnen", "Open Release Page")) { NSWorkspace.shared.open(ReleaseFeed.page) }
+                    Button(tr("Release-Seite öffnen …", "Open Release Page…")) { NSWorkspace.shared.open(ReleaseFeed.page) }
                 } else {
                     Button(tr("Jetzt suchen", "Check Now")) { Task { await updates.check() } }
                         .disabled(updates.status == .checking)
@@ -170,7 +185,7 @@ struct UpdateSection: View {
         if let version = updates.available { return tr("Version \(version) ist verfügbar", "Version \(version) is available") }
         return switch updates.status {
         case .idle: tr("Updates", "Updates")
-        case .checking: tr("Suche läuft …", "Checking …")
+        case .checking: tr("Suche läuft …", "Checking…")
         case .upToDate: tr("Deskvalet ist aktuell", "Deskvalet is up to date")
         case .failed: tr("Suche fehlgeschlagen", "Check failed")
         }

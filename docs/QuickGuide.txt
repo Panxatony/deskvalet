@@ -9,7 +9,7 @@ Requirements: a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 Install
 1. Open “Deskvalet.dmg” and drag Deskvalet to “Applications”.
 2. Open Deskvalet from Applications. The settings appear.
-3. “Add Share …”: click a server in the list or type its address
+3. “Add Share…”: click a server in the list or type its address
    (for example smb://nas.local), then enter user name and password.
    Click “Show Shares”, select the shares, then “Save”.
    You can also type smb://nas.local/ShareName directly.
@@ -36,7 +36,7 @@ A cable connection alone does not count as home Wi-Fi.
 
 Open apps only at your workplace (optional)
 1. Connect your dock or display, then go to Settings > “Workplace Apps” >
-   “Add Workplace …”. Select the device and add apps.
+   “Add Workplace…”. Select the device and add apps.
 2. Remove these apps from the macOS login items and turn off “Open at login”
    in the apps themselves. Otherwise they will still always open.
 3. “Start at login” under “General” must be on for Deskvalet.

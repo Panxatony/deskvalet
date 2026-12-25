@@ -9,7 +9,7 @@ enum Overall {
     var text: String {
         switch self {
         case .idle: tr("Nichts eingerichtet", "Nothing set up")
-        case .checking: tr("Prüfung läuft …", "Checking …")
+        case .checking: tr("Prüfung läuft …", "Checking…")
         case .onHold: tr("Wartet auf das passende Netz", "Waiting for the right network")
         case .ok: tr("Alles in Ordnung", "Everything is fine")
         case .warning: tr("Hinweis vorhanden", "There is a notice")

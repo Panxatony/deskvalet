@@ -24,8 +24,7 @@ struct NetworkSection: View {
                         if home.signature == module.network.wifi {
                             Text(tr("verbunden", "connected")).font(.callout).foregroundStyle(.secondary)
                         }
-                        Button(tr("Entfernen", "Remove"), systemImage: "trash") { module.removeHome(home.id) }
-                            .labelStyle(.iconOnly).buttonStyle(.borderless)
+                        IconButton.remove(home.name) { module.removeHome(home.id) }
                     }
                 }
                 if module.network.wifi == nil {

@@ -21,7 +21,7 @@ struct SharesView: View {
             } footer: {
                 HStack {
                     Spacer()
-                    Button(tr("Share hinzufügen …", "Add Share …")) { editing = ShareRecord() }
+                    Button(tr("Share hinzufügen …", "Add Share…")) { editing = ShareRecord() }
                 }
             }
         }
@@ -46,12 +46,11 @@ struct SharesView: View {
                 }
             }
             Spacer()
-            Toggle(tr("Aktiv", "Active"), isOn: .init(get: { share.enabled }, set: { module.setEnabled($0, id: share.id) }))
+            Toggle(tr("„\(share.title)“ aktiv", "“\(share.title)” active"), isOn: .init(get: { share.enabled }, set: { module.setEnabled($0, id: share.id) }))
                 .labelsHidden()
-            Button(tr("Bearbeiten", "Edit"), systemImage: "pencil") { editing = share }.labelStyle(.iconOnly)
-            Button(tr("Entfernen", "Remove"), systemImage: "trash") { removing = share }.labelStyle(.iconOnly)
+            IconButton.edit(share.title) { editing = share }
+            IconButton.remove(share.title) { removing = share }
         }
-        .buttonStyle(.borderless)
     }
 }
 
@@ -116,7 +115,7 @@ struct ShareEditor: View {
             HStack {
                 if loading != nil {
                     ProgressView().controlSize(.small)
-                    Text(tr("Freigaben werden abgefragt …", "Loading shares …")).foregroundStyle(.secondary)
+                    Text(tr("Freigaben werden abgefragt …", "Loading shares…")).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button(tr("Abbrechen", "Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
@@ -171,7 +170,7 @@ struct ShareEditor: View {
                         Text(tr("Bisher kein Server gefunden. Zeigt der Finder deinen Server an, prüfe, ob Deskvalet auf das lokale Netzwerk zugreifen darf. Du kannst die Adresse auch oben eintragen.",
                                 "No server found so far. If Finder shows your server, check that Deskvalet may access the local network. You can also enter the address above."))
                     }
-                    Button(tr("Einstellungen für lokales Netzwerk öffnen", "Open Local Network Settings")) {
+                    Button(tr("Einstellungen für lokales Netzwerk öffnen …", "Open Local Network Settings…")) {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork")!)
                     }
                 }

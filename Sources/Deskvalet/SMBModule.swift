@@ -310,7 +310,7 @@ final class SMBModule: ButlerModule {
 
     func menu() -> AnyView {
         AnyView(ForEach(shares.filter { disconnecting.contains($0.id) }) { share in
-            Label(tr("\(share.title) wird getrennt …", "Disconnecting \(share.title) …"), systemImage: "eject")
+            Label(tr("\(share.title) wird getrennt …", "Disconnecting \(share.title)…"), systemImage: "eject")
         })
     }
 

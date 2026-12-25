@@ -5,7 +5,7 @@ import SwiftUI
 extension JobRunner {
     var display: (text: String, symbol: String) {
         switch state {
-        case .waiting: (tr("Verbindung wird geprüft …", "Checking connection …"), "clock")
+        case .waiting: (tr("Verbindung wird geprüft …", "Checking connection…"), "clock")
         case .onHold(let reason): (reason.text, "pause.circle")
         case .ok(let r, let date):
             if let w = r.warning { (w.text, "exclamationmark.circle") }
@@ -39,11 +39,11 @@ struct ButlerMenu: View {
         Divider()
         // Nur hier und in den Einstellungen: Ein Update ist kein Grund für eine gelbe Glocke.
         if let version = updates.available {
-            Button(tr("Version \(version) verfügbar …", "Version \(version) available …"), systemImage: "arrow.down.circle") {
+            Button(tr("Version \(version) verfügbar …", "Version \(version) available…"), systemImage: "arrow.down.circle") {
                 NSWorkspace.shared.open(ReleaseFeed.page)
             }
         }
-        Button(tr("Einstellungen …", "Settings …"), action: openSettings).keyboardShortcut(",")
+        Button(tr("Einstellungen …", "Settings…"), systemImage: "gearshape", action: openSettings).keyboardShortcut(",")
         Divider()
         Button(tr("Deskvalet beenden", "Quit Deskvalet")) { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
