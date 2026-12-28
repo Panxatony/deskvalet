@@ -13,11 +13,40 @@ enum ButlerEvents {
         case .held(let m): log(job, tr("WARTET: \(m)", "ON HOLD: \(m)"))
         case .alert(let m): notify(job, m)
         case .recovered: notify(job, tr("Funktioniert wieder.", "Working again."))
+        case .reconnected: connected.add(job.title)
         }
     }
 
-    static func requestPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    // MARK: Verbinden und Trennen
+
+    static let connectionsKey = "notify.connections"
+    private static let connected = NoticeBatch { connectionNotice($0, connected: true) }
+    private static let disconnected = NoticeBatch { connectionNotice($0, connected: false) }
+
+    static func didDisconnect(_ title: String) { disconnected.add(title) }
+
+    private static func connectionNotice(_ names: [String], connected: Bool) {
+        guard UserDefaults.standard.object(forKey: connectionsKey) as? Bool ?? true else { return }
+        let c = UNMutableNotificationContent()
+        c.title = switch (connected, names.count == 1) {
+        case (true, true): tr("Netzlaufwerk verbunden", "Network drive connected")
+        case (true, false): tr("Netzlaufwerke verbunden", "Network drives connected")
+        case (false, true): tr("Netzlaufwerk getrennt", "Network drive disconnected")
+        case (false, false): tr("Netzlaufwerke getrennt", "Network drives disconnected")
+        }
+        c.body = names.joined(separator: "\n")
+        // Gleiche Kennung: Die neue Mitteilung ersetzt die alte, statt sich zu stapeln.
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "connections", content: c, trigger: nil))
+    }
+
+    // MARK: Erlaubnis
+
+    /// Nötig, damit Mitteilungen auch erscheinen, wenn gerade ein Fenster von Deskvalet vorn ist.
+    private static let presenter = NoticePresenter()
+    static func start() { UNUserNotificationCenter.current().delegate = presenter }
+
+    static func requestPermission() async {
+        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
     }
 
     /// Nur Änderungen protokollieren, nicht jede Wiederholung.
@@ -33,6 +62,13 @@ enum ButlerEvents {
         c.body = text
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: job.id, content: c, trigger: nil))
+    }
+}
+
+private final class NoticePresenter: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done([.banner, .list, .sound])
     }
 }
 

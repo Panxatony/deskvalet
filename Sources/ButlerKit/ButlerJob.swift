@@ -20,9 +20,12 @@ extension ButlerJob {
 public struct JobReport: Equatable, Sendable {
     public let summary: String
     public let warning: LocalizedText?
-    public init(summary: String, warning: LocalizedText? = nil) {
+    /// Erst durch diesen Lauf hergestellt, vorher bestand die Verbindung nicht.
+    public let isNew: Bool
+    public init(summary: String, warning: LocalizedText? = nil, isNew: Bool = false) {
         self.summary = summary
         self.warning = warning
+        self.isNew = isNew
     }
 }
 

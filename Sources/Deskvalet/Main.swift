@@ -64,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var window: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        ButlerEvents.start()
         butler.start()
         UpdateChecker.shared.start()
         if !butler.modules.contains(where: \.isConfigured) { showSettings() }

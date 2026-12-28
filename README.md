@@ -19,6 +19,7 @@ really writable, and opens your desk apps only when you are at your desk.</p>
 - Mounts one or more SMB shares after login and reconnects them after sleep or a network change.
 - Proves that each share is writable by writing, reading back and deleting a small hidden file.
 - Connects a share only on your home Wi-Fi or through a chosen VPN, if you like. Elsewhere it waits and does not log in.
+- Tells you with a notification when a share has a problem, or connects or disconnects after a network change.
 - Finds servers on your network and lists their shares, so you do not have to type paths.
 
 **Workplace apps**

@@ -50,6 +50,11 @@ Deskvalet sucht einmal am Tag nach einer neuen Version und zeigt sie dann im Men
 öffnet die Download-Seite. Vor dem Ersetzen in „Programme“ Deskvalet beenden, die Einstellungen
 bleiben erhalten. Abschalten: Einstellungen > Allgemein > „Täglich nach Updates suchen“.
 
+Mitteilungen
+Deskvalet meldet Störungen und wenn er Netzlaufwerke nach einem Netzwechsel verbindet oder
+trennt. Letzteres lässt sich unter Einstellungen > Allgemein abschalten. Erscheint nichts:
+Systemeinstellungen > Mitteilungen > Deskvalet, dort erlauben und einen Hinweisstil wählen.
+
 Farben der Glocke
   Grün      alles verbunden und beschreibbar
   Gelb !    Hinweis, zum Beispiel wurde eine App nicht gefunden

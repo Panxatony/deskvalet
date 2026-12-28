@@ -60,6 +60,12 @@ A new feature is a `ButlerModule`, registered in `Butler.init`. Recurring checks
 - Ejecting an SMB share whose server is gone succeeds, but takes about a minute. Do not treat the wait as a failure.
 - One VPN app can offer several tunnels with the same identifier. A `VPNChoice` matches by identifier and name.
 - `NetFSMountURLCancel` reports success but macOS keeps connecting in the background. Let the attempt finish and clean up afterwards.
+- macOS can list a VPN app's tunnel under a different service ID than the configured VPN. Read the tunnel address from
+  `SCNetworkConnectionCopyExtendedStatus`, but only after `SCNetworkConnectionGetStatus`: in the other order the status stays
+  "disconnected". The extended status can contain the VPN's private key, so never print or log it, and do not run `scutil --nc status`.
+- Parallel VPN status queries sometimes report "disconnected". `NetworkScanner` runs them one at a time.
+- Two simultaneous mounts from the same server can leave `NetAuthSysAgent` stuck, which then blocks every new SMB mount until it is
+  restarted. `MountTurn` connects shares of one server one after the other.
 - A VPN app can report "connected" before any data flows. Check that the server answers before using the password.
 - Thunderbolt docks are identified by `UID`. Vendor and device IDs can be identical for different brands.
 - USB `locationID` changes with the port and must not be part of a device's identity.

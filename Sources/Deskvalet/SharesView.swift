@@ -258,7 +258,7 @@ struct ShareEditor: View {
             } else {
                 try module.save(share, password: password)
             }
-            ButlerEvents.requestPermission()
+            Task { await ButlerEvents.requestPermission() }
             if first { LoginItem.enableIfInstalled() }
             dismiss()
         } catch { self.error = error.localizedDescription }

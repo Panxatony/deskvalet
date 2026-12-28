@@ -1,6 +1,7 @@
 import ButlerKit
 import ServiceManagement
 import SwiftUI
+import UserNotifications
 
 @MainActor
 enum LoginItem {
@@ -125,6 +126,7 @@ struct GeneralView: View {
                     Text(error).foregroundStyle(.red).hint()
                 }
             }
+            NoticeSection()
             UpdateSection(updates: .shared)
             Section {
                 @Bindable var localization = Localization.shared
@@ -157,6 +159,52 @@ struct GeneralView: View {
         error = nil
         do { try LoginItem.set(on) } catch { self.error = error.localizedDescription }
         status = LoginItem.status
+    }
+}
+
+struct NoticeSection: View {
+    @AppStorage(ButlerEvents.connectionsKey) private var connections = true
+    @State private var status: UNAuthorizationStatus?
+    @State private var hidden = false
+
+    var body: some View {
+        Section {
+            Toggle(tr("Verbinden und Trennen von Netzlaufwerken melden", "Notify when network drives connect or disconnect"), isOn: $connections)
+        } footer: {
+            if status == .notDetermined {
+                HStack {
+                    Text(tr("Deskvalet darf noch keine Mitteilungen senden.", "Deskvalet is not allowed to send notifications yet.")).hint()
+                    Button(tr("Mitteilungen erlauben …", "Allow Notifications…")) {
+                        Task {
+                            await ButlerEvents.requestPermission()
+                            await refresh()
+                        }
+                    }
+                }
+            } else if hidden {
+                HStack {
+                    Text(tr("macOS zeigt Mitteilungen von Deskvalet nicht an, auch nicht bei Störungen.",
+                            "macOS does not show notifications from Deskvalet, not even about problems.")).hint()
+                    Button(tr("Mitteilungen öffnen …", "Open Notifications…")) { NSWorkspace.shared.open(Self.settings) }
+                }
+            } else {
+                Text(tr("Störungen meldet Deskvalet immer.", "Deskvalet always notifies you about problems.")).hint()
+            }
+        }
+        .task { await refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await refresh() }
+        }
+    }
+
+    private static var settings: URL {
+        URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(Bundle.main.bundleIdentifier ?? "")")!
+    }
+
+    private func refresh() async {
+        let s = await UNUserNotificationCenter.current().notificationSettings()
+        status = s.authorizationStatus
+        hidden = s.authorizationStatus == .denied || s.alertStyle == .none
     }
 }
 

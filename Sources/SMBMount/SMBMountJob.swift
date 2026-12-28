@@ -55,6 +55,7 @@ public struct SMBMountJob: ButlerJob {
                          warning: same ? nil : LocalizedText {
                              tr("Liegt unter \(path), nicht unter /Volumes/\(expected)",
                                 "Mounted at \(path), not at /Volumes/\(expected)")
-                         })
+                         },
+                         isNew: control.takeMounted())
     }
 }

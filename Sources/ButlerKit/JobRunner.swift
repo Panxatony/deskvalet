@@ -16,6 +16,8 @@ public enum JobEvent: Sendable {
     /// Störung hält an oder braucht den Nutzer. Kommt einmal pro Störung.
     case alert(String)
     case recovered
+    /// Nach dem Warten oder einer Unterbrechung neu verbunden. Nicht beim ersten Verbinden nach dem Start.
+    case reconnected
 }
 
 @MainActor @Observable
@@ -33,6 +35,8 @@ public final class JobRunner: Identifiable {
     @ObservationIgnored private var failures = 0
     @ObservationIgnored private var failingSince: Date?
     @ObservationIgnored private var alerted = false
+    /// Hat schon einmal gewartet oder funktioniert.
+    @ObservationIgnored private var hasHistory = false
 
     public init(job: any ButlerJob, alertAfter: TimeInterval = 90,
                 onEvent: @escaping (any ButlerJob, JobEvent) -> Void) {
@@ -72,13 +76,15 @@ public final class JobRunner: Identifiable {
         case .success(let report):
             state = .ok(report, .now)
             onEvent(job, .succeeded(report))
-            if alerted { onEvent(job, .recovered) }
+            if alerted { onEvent(job, .recovered) } else if report.isNew, hasHistory { onEvent(job, .reconnected) }
+            hasHistory = true
             failures = 0
             failingSince = nil
             alerted = false
             delay = RetryPolicy.healthyInterval
         case .failure(let hold as JobOnHold):
             state = .onHold(hold.reason)
+            hasHistory = true
             onEvent(job, .held(hold.reason.text))
             failures = 0
             failingSince = nil

@@ -49,6 +49,11 @@ Deskvalet checks for a new version once a day and shows it in the menu. Click it
 download page. Quit Deskvalet before you replace it in Applications, your settings are kept.
 To turn this off: Settings > General > “Check for updates daily”.
 
+Notifications
+Deskvalet tells you about problems and when it connects or disconnects network drives after a
+network change. You can turn the latter off under Settings > General. If nothing appears:
+System Settings > Notifications > Deskvalet, allow them there and choose an alert style.
+
 Bell colors
   Green      everything connected and writable
   Yellow !   notice, for example an app was not found

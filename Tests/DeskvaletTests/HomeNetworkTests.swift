@@ -59,6 +59,14 @@ private func access(_ rule: ConnectRule, _ state: NetworkState, via: Set<String>
     #expect(NetworkScanner.signature([:]) == nil)
 }
 
+@Test func tunnelAddressesFromConnectionStatus() {
+    let status: [String: Any] = ["IPv4": ["Addresses": ["10.0.0.2"], "InterfaceName": "utun9"], "IPv6": ["Addresses": ["fd00::2"]],
+                                 "DNSServers": ["10.0.0.1"], "NEStatus": 3]
+    #expect(NetworkScanner.tunnelAddresses(status) == ["10.0.0.2", "fd00::2"])
+    #expect(NetworkScanner.tunnelAddresses(["IPv4": ["InterfaceName": "utun9"]]).isEmpty)
+    #expect(NetworkScanner.tunnelAddresses([:]).isEmpty)
+}
+
 @Test func routeToThisMac() {
     #expect(Route.localAddresses(to: "127.0.0.1", port: nil) == ["127.0.0.1"])
     #expect(Route.localAddresses(to: "[::1]", port: nil) == ["::1"])
@@ -171,6 +179,7 @@ private struct ScriptedJob: ButlerJob {
         case .held: events.append("wartet")
         case .alert: events.append("mitteilung")
         case .recovered: events.append("wieder")
+        case .reconnected: events.append("wieder")
         }
     }
     for expected in [JobState.failed(message: LocalizedText { SMBError.missingPassword.localizedDescription }, needsUserAction: true), .onHold(hold.reason)] {

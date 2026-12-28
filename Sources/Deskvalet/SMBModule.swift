@@ -287,6 +287,7 @@ final class SMBModule: ButlerModule {
                 do {
                     try await Unmount.run(path)
                     ButlerLog.write(tr("\(item.title) – getrennt", "\(item.title) – disconnected"))
+                    ButlerEvents.didDisconnect(item.title)
                 } catch {
                     // Meldet macOS einen Fehler, obwohl das Share weg ist, gibt es nichts zu tun.
                     if mountPath(item.id) != nil { showFailure(item, error) }
