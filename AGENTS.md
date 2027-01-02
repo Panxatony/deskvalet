@@ -56,6 +56,8 @@ A new feature is a `ButlerModule`, registered in `Butler.init`. Recurring checks
 - `smbutil` must run under `/usr/bin/script`. Started directly with `posix_spawn` on a pseudo-terminal, it reports
   a failed login without ever asking for the password.
 - `smbutil` does not ask for a password if the account already has a session with that server, so such a run does not test the login.
+- `smbutil` logs in to a Mac with NTLM, which Macs reject unless Windows file sharing is on for the account. Finder and NetFS
+  use Apple's local Kerberos instead. So listing shares can fail with the correct password while mounting still works.
 - macOS hides the ARP table and the Wi-Fi name from apps. The `NetworkSignature` in the dynamic store is readable without permission.
 - Ejecting an SMB share whose server is gone succeeds, but takes about a minute. Do not treat the wait as a failure.
 - One VPN app can offer several tunnels with the same identifier. A `VPNChoice` matches by identifier and name.

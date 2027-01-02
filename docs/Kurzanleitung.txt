@@ -13,7 +13,8 @@ Installieren
 3. „Share hinzufügen …“: Server aus der Liste anklicken oder eintragen
    (z. B. smb://nas.local), dazu Benutzername und Passwort. „Freigaben anzeigen“
    klicken, Freigaben ankreuzen, dann „Sichern“.
-   Du kannst auch direkt smb://nas.local/Freigabename eintragen.
+   Du kannst auch direkt smb://nas.local/Freigabename eintragen. Das hilft, wenn der
+   Server ein Mac ist und die Liste trotz richtigem Passwort nicht erscheint.
 4. Die Abfragen von macOS erlauben (lokales Netzwerk, Netzwerkvolumes, Mitteilungen).
 
 Update von „Mr Butler“ (so hieß die App früher)

@@ -12,7 +12,8 @@ Install
 3. “Add Share…”: click a server in the list or type its address
    (for example smb://nas.local), then enter user name and password.
    Click “Show Shares”, select the shares, then “Save”.
-   You can also type smb://nas.local/ShareName directly.
+   You can also type smb://nas.local/ShareName directly. This helps if the server is
+   a Mac and the list does not appear even though the password is correct.
 4. Allow the macOS requests (local network, network volumes, notifications).
 
 Updating from “Mr Butler” (the former name)

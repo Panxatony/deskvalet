@@ -49,7 +49,9 @@ public enum SMBError: JobFailure, Equatable, LocalizedError {
         case .missingUsername: tr("Der Benutzername fehlt.", "The user name is missing.")
         case .missingPassword: tr("Kein Passwort im Schlüsselbund. Bitte in den Einstellungen eintragen.", "No password in the keychain. Please enter it in the settings.")
         case .mountFailed(let c): tr("Verbinden fehlgeschlagen: \(Self.mountText(c))", "Connection failed: \(Self.mountText(c))")
-        case .listFailed(EX_NOPERM): tr("Freigaben nicht abrufbar: Benutzername oder Passwort falsch, oder Konto gesperrt.", "Could not list shares: wrong user name or password, or account locked.")
+        // Macs lehnen die Anmeldung von smbutil (NTLM) meist auch mit richtigem Passwort ab, das Verbinden klappt trotzdem.
+        case .listFailed(EX_NOPERM): tr("Freigaben nicht abrufbar: Benutzername oder Passwort falsch, oder Konto gesperrt. Ist der Server ein Mac, kann das auch bei richtigem Passwort passieren. Trage dann den Freigabenamen mit ein, z. B. smb://mac.local/Daten",
+                                        "Could not list shares: wrong user name or password, or account locked. If the server is a Mac, this can happen even with the correct password. In that case, include the share name, e.g. smb://mac.local/Data")
         case .listFailed(let c): tr("Freigaben nicht abrufbar. Ist der Server erreichbar? (\(c))", "Could not list shares. Is the server reachable? (\(c))")
         case .rejectedWithoutPassword: tr("Freigaben nicht abrufbar: Der Server hat die Anmeldung abgelehnt, ohne das Passwort zu prüfen.", "Could not list shares: the server refused the login without checking the password.")
         case .serverNotFound: tr("Der Server antwortet nicht. Ist er noch eingeschaltet?", "The server is not responding. Is it still turned on?")
